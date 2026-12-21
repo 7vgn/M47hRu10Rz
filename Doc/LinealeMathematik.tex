@@ -1,0 +1,2209 @@
+\documentclass[12pt,a4paper,titlepage]{article}
+\usepackage{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{sansmathfonts}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{ngerman}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{color}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{siunitx}
+\sisetup{locale = DE}
+\usepackage[siunitx, european]{circuitikz}
+\usepackage{hyperref}
+\usepackage{M47hRu10Rz}
+
+%------------------------------------------------------------------------------
+% General layout
+
+% Margins
+\geometry{rmargin=3cm, tmargin=2.5cm, bmargin=3cm}
+\setlength{\columnsep}{1.2cm}
+\setlength{\marginparsep}{0.8cm}
+\setlength{\voffset}{0cm}
+
+% Paragraphs have no indentation but instead an empty line
+\setlength{\parskip}{.5\baselineskip}
+\setlength{\parindent}{0pt}
+\setlength{\intextsep}{0pt}
+
+%------------------------------------------------------------------------------
+% Pictures
+
+% Externalise TikZ for faster compilation
+% - Need to compile with -shell-escape
+% - Subdirectory "TikZ" must exist
+\usetikzlibrary{external}
+\tikzexternalize[prefix=TikZ/LinealeMathematik-]
+
+% Additional TikZ libraries
+\usetikzlibrary{calc}
+\usetikzlibrary{decorations.pathreplacing}
+
+%------------------------------------------------------------------------------
+% Units
+
+\sisetup{per-mode=fraction}
+
+%------------------------------------------------------------------------------
+% Theorems
+
+\newtheorem*{theorem*}{Satz}
+\newtheorem*{def*}{Definition}
+
+%------------------------------------------------------------------------------
+% Hyphenation
+\hyphenation{Li-ne-al-apo-ka-lyp-se}
+
+%==============================================================================
+\begin{document}
+\tikzsetfigurename{CH0-}
+\begin{titlepage}
+\begin{center}
+{\Huge\textbf{Lineale Mathematik}}\\[1cm]
+\begin{tikzpicture}
+\Ruler{0,0}{0}
+\end{tikzpicture}
+\end{center}
+
+Was du in der Hand hältst ist mehr als nur ein normales Lineal. Auf, im und am Rand des Lineals verstecken sich vier mathematische Überraschungen. Diese Anleitung führt dich durch die einzelnen Entdeckungen und gleichzeitig durch Themen der Mathematik, die du in der Schule wahrscheinlich nie zu sehen bekommen hast. 
+
+Jedes Thema ist in drei Level aufgeteilt: Level 1 ist für Schüler:innen, Level 3 für Student:innen und Level 2 liegt irgendwo dazwischen. 
+
+\setcounter{tocdepth}{1} % Sections only, no subsections or paragraphs
+\renewcommand*\contentsname{Inhalt}
+\tableofcontents
+\end{titlepage}
+
+%------------------------------------------------------------------------------
+\newpage
+\section[Mathematische Fliesenleger (Geometrie und Topologie)]{Mathematische Fliesenleger\\ {\large(Geometrie und Topologie)}}\label{sec:tilings}
+\tikzsetfigurename{CH1-}
+\subsection*{Level 1}
+Auf dem Lineal findest du Ausschnitte, mit deren Hilfe du zwei Figuren zeichnen kannst:
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}[scale=1/\gr]
+\Ruler{0,0}{0}
+\KiteOutline{0,0}{0}
+\DartOutline{0,0}{0}
+\end{scope}
+\KitePlain*{9,-1.5}{0}
+\DartPlain*{9,-4.5}{0}
+\draw (10,-1.5) node {Drache} (10,-4.5) node {Pfeil};
+\end{tikzpicture}
+\end{center}
+
+Der Kopf des Drachen passt genau in die Rückseite des Pfeils. Wenn du die beiden Formen zusammen setzt, bekommst du eine Raute, also ein Viereck mit vier gleich langen Seiten:
+\begin{center}
+\begin{tikzpicture}
+\KitePlain*{0,0}{0}
+\DartPlain*{1,0}{0}
+\end{tikzpicture}
+\end{center}
+
+Mit ganz vielen Kopien dieser beiden Formen, kannst du die gesamte Ebene füllen:
+\begin{center}
+\begin{tikzpicture}
+\clip(3,0.5) rectangle ++(12,8);
+\foreach \i in {0,...,9} {%
+	\foreach \j in {0,...,5} {%
+		\KitePlain*[K-\j-\i]{$(\i*\gr,0)+(72:\j*\gr)+(36:\gr)$}{36}
+		\DartPlain*[D-\j-\i]{$(\i*\gr,0)+(72:\j*\gr)+(36:\gr+1)$}{36}
+	}
+}
+\end{tikzpicture}
+\end{center}
+
+So etwas nennt man eine "`Kachelung der Ebene"'. Jeder Drache und jeder Pfeil ist ein Puzzleteil (oder eben eine Kachel) und man kann diese Puzzleteile lückenlos und ohne Überlappung so zusammenlegen, dass die ganze Ebene abgedeckt wird. 
+
+Dies ist nicht die einzige Möglichkeit, wie man die Ebene mit Drachen und Pfeilen kacheln kann. Hier siehst du ein paar andere:
+\begin{center}
+\begin{tikzpicture}
+\clip(3,0.5) rectangle ++(12,8);
+\foreach \i in {0,...,9} {%
+	\foreach \j in {0,...,3} {%
+		\KitePlain*[KR-\j-\i]{$(\i*\gr,0)+(72:2*\j*\gr)+(36:\gr)$}{36}
+		\DartPlain*[DR-\j-\i]{$(\i*\gr,0)+(72:2*\j*\gr)+(36:\gr+1)$}{36}
+		\KitePlain*[KL-\j-\i]{$(\i*\gr,0)+(72:2*\j*\gr)+(-72:1)$}{-144}
+		\DartPlain*[DL-\j-\i]{$(\i*\gr,0)+(72:2*\j*\gr)+(-108:\gr)$}{-144}
+	}
+}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\clip(3,0.5) rectangle ++(12,8);
+\foreach \i in {0,...,9} {%
+	\foreach \off [count=\j from 0] in {0,0.5,0.3,0.9,-1.1,0.1} {%
+		\KitePlain*[K-\j-\i]{$(\i*\gr+\off,0)+(72:\j*\gr)+(36:\gr)$}{36}
+		\DartPlain*[D-\j-\i]{$(\i*\gr+\off,0)+(72:\j*\gr)+(36:\gr+1)$}{36}
+	}
+}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\clip (-1,-0.9) rectangle ++(12,8);
+\DartPlain*[1]{0,0}{0}
+\DartPlain*[2]{0,0}{72}
+\DartPlain*[3]{0,0}{144}
+\DartPlain*[4]{0,0}{216}
+\DartPlain*[5]{0,0}{288}
+\KitePlain*[6]{144:\gr}{-108}
+\KitePlain*[7]{72:\gr}{-36}
+\KitePlain*[8]{72:\gr}{180}
+\KitePlain*[9]{0:\gr}{-108}
+\KitePlain*[10]{0:\gr}{108}
+\KitePlain*[11]{-72:\gr}{180}
+\KitePlain*[12]{$(6-TAIL)+(180:\gr)$}{180}
+\KitePlain*[13]{$(6-TAIL)+(108:\gr)$}{108}
+\KitePlain*[14]{$(6-TAIL)+(36:\gr)$}{36}
+\DartPlain*[15]{$(13-HEAD)+(36:\gr)$}{72}
+\DartPlain*[16]{15-HEAD}{144}
+\DartPlain*[17]{15-HEAD}{216}
+\KitePlain*[18]{$(15-HEAD)+(144:1)$}{-144}
+\KitePlain*[19]{18-HEAD}{72}
+\DartPlain*[20]{$(18-HEAD)+(144:\gr)$}{180}
+\DartPlain*[21]{20-HEAD}{108}
+\KitePlain*[22]{20-RIGHT}{144}
+\DartPlain*[23]{22-RIGHT}{144}
+\KitePlain*[24]{17-RIGHT}{180}
+\KitePlain*[25]{17-LEFT}{-108}
+\KitePlain*[26]{$(25-TAIL)+(36:\gr)$}{36}
+\KitePlain*[27]{23-RIGHT}{108}
+\KitePlain*[28]{$(25-TAIL)+(-36:\gr)$}{-36}
+\KitePlain*[29]{14-HEAD}{180}
+\KitePlain*[30]{25-HEAD}{108}
+\DartPlain*[31]{29-LEFT}{180}
+\DartPlain*[32]{30-RIGHT}{108}
+\KitePlain*[33]{32-LEFT}{144}
+\KitePlain*[34]{31-LEFT}{-144}
+\DartPlain*[35]{9-LEFT}{-108}
+\DartPlain*[36]{9-LEFT}{108}
+\DartPlain*[37]{9-LEFT}{180}
+\KitePlain*[38]{37-LEFT}{-144}
+\KitePlain*[39]{37-RIGHT}{144}
+\KitePlain*[40]{35-LEFT}{-72}
+\KitePlain*[41]{32-RIGHT}{72}
+\KitePlain*[42]{$(41-TAIL)+(0:\gr)$}{0}
+\KitePlain*[43]{28-HEAD}{108}
+\KitePlain*[44]{$(43-TAIL)+(36:\gr)$}{36}
+\DartPlain*[45]{44-RIGHT}{36}
+\DartPlain*[46]{$(44-LEFT)+(72:1)$}{72}
+\DartPlain*[47]{46-HEAD}{0}
+\DartPlain*[48]{46-HEAD}{-72}
+\DartPlain*[49]{46-HEAD}{-144}
+\DartPlain*[50]{46-HEAD}{144}
+\KitePlain*[51]{50-LEFT}{180}
+\KitePlain*[52]{50-RIGHT}{108}
+\KitePlain*[53]{50-RIGHT}{-108}
+\DartPlain*[54]{52-RIGHT}{108}
+\DartPlain*[55]{52-RIGHT}{180}
+\DartPlain*[56]{52-RIGHT}{-108}
+\DartPlain*[57]{45-HEAD}{180}
+\DartPlain*[58]{45-HEAD}{108}
+\KitePlain*[59]{57-LEFT}{-144}
+\KitePlain*[60]{57-RIGHT}{144}
+\KitePlain*[61]{58-LEFT}{144}
+\KitePlain*[62]{58-RIGHT}{72}
+\DartPlain*[63]{61-LEFT}{144}
+\DartPlain*[64]{62-RIGHT}{72}
+\DartPlain*[65]{38-LEFT}{-144}
+\KitePlain*[66]{65-LEFT}{-108}
+\KitePlain*[67]{65-RIGHT}{180}
+\KitePlain*[68]{64-LEFT}{108}
+\KitePlain*[69]{64-RIGHT}{36}
+\KitePlain*[70]{$(69-TAIL)+(-36:\gr)$}{-36}
+\DartPlain*[71]{$(70-LEFT)+(0:1)$}{0}
+\KitePlain*[72]{$(71-HEAD)+(72:1)$}{0}
+\KitePlain*[73]{72-HEAD}{144}
+\DartPlain*[74]{73-LEFT}{144}
+\DartPlain*[75]{73-LEFT}{72}
+\KitePlain*[76]{74-RIGHT}{108}
+\KitePlain*[77]{74-LEFT}{180}
+\DartPlain*[78]{$(73-HEAD)+(72:\gr)$}{36}
+\DartPlain*[79]{78-HEAD}{108}
+\DartPlain*[80]{78-HEAD}{180}
+\DartPlain*[81]{78-HEAD}{-108}
+\DartPlain*[82]{78-HEAD}{-36}
+\KitePlain*[83]{79-RIGHT}{72}
+\KitePlain*[84]{78-LEFT}{72}
+\KitePlain*[85]{78-LEFT}{-72}
+\KitePlain*[86]{82-LEFT}{0}
+\KitePlain*[87]{82-LEFT}{-144}
+\KitePlain*[88]{81-LEFT}{-72}
+\KitePlain*[89]{55-LEFT}{72}
+\KitePlain*[90]{55-LEFT}{-144}
+\KitePlain*[91]{55-RIGHT}{144}
+\DartPlain*[92]{90-LEFT}{-144}
+\DartPlain*[93]{91-RIGHT}{144}
+\KitePlain*[94]{92-LEFT}{-108}
+\KitePlain*[95]{92-RIGHT}{180}
+\KitePlain*[96]{93-RIGHT}{108}
+\end{tikzpicture}
+\end{center}
+
+Die dritte Kachelung sieht nicht mehr ganz so regelmäßig aus wie die ersten beiden. Die vierte ist geradezu chaotisch, aber gerade deswegen besonders interessant. 
+
+In der Mathematik untersuchen wir die "`Regelmäßigkeit"' von Kachelungen, indem wir schauen welche Symmetrien sie haben. Eine Symmetrie ist eine Bewegung der Ebene, durch die alle Kacheln deckungsgleich auf anderen Kacheln zu liegen kommen. Beispiele für Symmetrien sind Spiegelungen, Drehungen und Verschiebungen.
+
+Die erste Kachelung hat Verschiebungen in verschiedene Richtungen sowie Achsenspiegelungen. Hier sind einige davon (nicht alle) eingezeichnet:
+\begin{center}
+\begin{tikzpicture}
+\clip(3,0.5) rectangle ++(12,8);
+\foreach \i in {0,...,9} {%
+	\foreach \j in {0,...,5} {%
+		\KitePlain*[K-\j-\i]{$(\i*\gr,0)+(72:\j*\gr)+(36:\gr)$}{36}
+		\DartPlain*[D-\j-\i]{$(\i*\gr,0)+(72:\j*\gr)+(36:\gr+1)$}{36}
+	}
+}
+\SymTranslation{K-2-3}{K-2-4}
+\SymTranslation{K-3-2}{K-4-2}
+\SymReflection{K-0-3-TAIL}{K-5-8-HEAD}
+\SymReflection{K-0-3-RIGHT}{K-5-8-RIGHT}
+\end{tikzpicture}
+\end{center}
+
+Die zweite Kachelung hat ebenfalls Verschiebungen in verschiedene Richtungen, jedoch keine Achsenspiegelungen. Stattdessen besitzt sie Drehungen um 180° (eine halbe Umdrehung). 
+\begin{center}
+\begin{tikzpicture}
+\clip(3,0.5) rectangle ++(12,8);
+\foreach \i in {0,...,9} {%
+	\foreach \j in {0,...,3} {%
+		\KitePlain*[KR-\j-\i]{$(\i*\gr,0)+(72:2*\j*\gr)+(36:\gr)$}{36}
+		\DartPlain*[DR-\j-\i]{$(\i*\gr,0)+(72:2*\j*\gr)+(36:\gr+1)$}{36}
+		\KitePlain*[KL-\j-\i]{$(\i*\gr,0)+(72:2*\j*\gr)+(-72:1)$}{-144}
+		\DartPlain*[DL-\j-\i]{$(\i*\gr,0)+(72:2*\j*\gr)+(-108:\gr)$}{-144}
+	}
+}
+\SymTranslation{KR-2-3}{KR-2-4}
+\SymTranslation{KR-1-2}{KR-2-2}
+\SymRotation{DR-1-3-HEAD}{180}
+\SymRotation{DR-1-3-RIGHT}{180}
+\SymRotation{$(KR-1-5-RIGHT)!0.5!(KR-1-5-TAIL)$}{180}
+\SymRotation{$(DR-1-5-LEFT)!0.5!(DR-1-5-HEAD)$}{180}
+\end{tikzpicture}
+\end{center}
+
+Die dritte Kachelung hat lediglich Verschiebungen in eine Richtung:
+\begin{center}
+\begin{tikzpicture}
+\clip(3,0.5) rectangle ++(12,8);
+\foreach \i in {0,...,9} {%
+	\foreach \off [count=\j from 0] in {0,0.5,0.3,0.9,-1.1,0.1} {%
+		\KitePlain*[K-\j-\i]{$(\i*\gr+\off,0)+(72:\j*\gr)+(36:\gr)$}{36}
+		\DartPlain*[D-\j-\i]{$(\i*\gr+\off,0)+(72:\j*\gr)+(36:\gr+1)$}{36}
+	}
+}
+\SymTranslation{K-2-4}{K-2-5}
+\end{tikzpicture}
+\end{center}
+
+In der vierten Kachelung gibt es überhaupt keine erkennbaren Symmetrien. 
+
+Man kategorisiert Kachelungen zuerst anhand der Verschiebungssymmetrien: Kachelungen mit Verschiebungen in nur eine Richtung heißen "`Frise"'. Hat eine Kachelung Verschiebungen in mindestens zwei verschiedene Richtungen, dann nennt man sie eine "`Tapete"'. Und Kachelungen ganz ohne Verschiebungen nennen wir "`nicht-periodisch"'. Wie du gesehen hast, kann man mit den Drachen und Pfeilen sowohl Tapeten als auch Frise als auch nicht-periodische Kachelungen erstellen. 
+
+Stell dir vor, du möchtest einen Fliesenleger beauftragen, deinen Küchenfussboden zu kacheln. Wenn du eine Tapetenkachelung willst, genügt es, wenn du ihm einen kleinen Ausschnitt der Kachelung skizzierst, denn das Muster wiederholt sich in alle Richtungen. Für einen Fries musst du ihm einen Streifen aufzeichnen, er wiederholt sich nur in einer Richtung. Möchtest du jedoch eine nicht-periodische Kachelung, dann musst du ihm einen Plan des gesamten Fussbodens aufmalen. 
+
+Nun versehen wir die Drachen und Pfeile mit zusätzlichen Verzierungen: Jede Kachel bekommt ein rotes und ein grünes Kreissegment. Auf dem Lineal findest du Ausschnitte um die Kreissegmente einzuzeichnen: 
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}[scale=1/\gr]
+\Ruler{0,0}{0}
+\KiteOutline{0,0}{0}
+\DartOutline{0,0}{0}
+\KiteMatching{0,0}{0}
+\DartMatching{0,0}{0}
+\end{scope}
+\Kite*{9,-1.5}{0}
+\Dart*{9,-4.5}{0}
+\draw (10,-1.5) node {Drache} (10,-4.5) node {Pfeil};
+\end{tikzpicture}
+\end{center}
+
+Die roten und grünen Markierungen erzeugen eine Anlegebedingung: Zwei Kacheln dürfen nur noch so nebeneinander gelegt werden, dass die Kreissegmente mit der selben Farbe aneinander anschließen. Schau dir noch einmal die ersten drei Kachelungen von oben an: Alle verletzen die Anlegebedingung, denn der Kopf des Drachen passt nun nicht mehr in die Rückseite des Pfeils:
+\begin{center}
+\begin{tikzpicture}
+\Kite*{0,0}{0}
+\Dart*{1,0}{0}
+\end{tikzpicture}
+\end{center}
+
+Die vierte Kachelung bleibt dagegen gültig. Hier ist die Anlegebedingung stets erfüllt:
+\begin{center}
+\begin{tikzpicture}
+\clip (-1,-0.9) rectangle ++(12,8);
+\Dart*[1]{0,0}{0}
+\Dart*[2]{0,0}{72}
+\Dart*[3]{0,0}{144}
+\Dart*[4]{0,0}{216}
+\Dart*[5]{0,0}{288}
+\Kite*[6]{144:\gr}{-108}
+\Kite*[7]{72:\gr}{-36}
+\Kite*[8]{72:\gr}{180}
+\Kite*[9]{0:\gr}{-108}
+\Kite*[10]{0:\gr}{108}
+\Kite*[11]{-72:\gr}{180}
+\Kite*[12]{$(6-TAIL)+(180:\gr)$}{180}
+\Kite*[13]{$(6-TAIL)+(108:\gr)$}{108}
+\Kite*[14]{$(6-TAIL)+(36:\gr)$}{36}
+\Dart*[15]{$(13-HEAD)+(36:\gr)$}{72}
+\Dart*[16]{15-HEAD}{144}
+\Dart*[17]{15-HEAD}{216}
+\Kite*[18]{$(15-HEAD)+(144:1)$}{-144}
+\Kite*[19]{18-HEAD}{72}
+\Dart*[20]{$(18-HEAD)+(144:\gr)$}{180}
+\Dart*[21]{20-HEAD}{108}
+\Kite*[22]{20-RIGHT}{144}
+\Dart*[23]{22-RIGHT}{144}
+\Kite*[24]{17-RIGHT}{180}
+\Kite*[25]{17-LEFT}{-108}
+\Kite*[26]{$(25-TAIL)+(36:\gr)$}{36}
+\Kite*[27]{23-RIGHT}{108}
+\Kite*[28]{$(25-TAIL)+(-36:\gr)$}{-36}
+\Kite*[29]{14-HEAD}{180}
+\Kite*[30]{25-HEAD}{108}
+\Dart*[31]{29-LEFT}{180}
+\Dart*[32]{30-RIGHT}{108}
+\Kite*[33]{32-LEFT}{144}
+\Kite*[34]{31-LEFT}{-144}
+\Dart*[35]{9-LEFT}{-108}
+\Dart*[36]{9-LEFT}{108}
+\Dart*[37]{9-LEFT}{180}
+\Kite*[38]{37-LEFT}{-144}
+\Kite*[39]{37-RIGHT}{144}
+\Kite*[40]{35-LEFT}{-72}
+\Kite*[41]{32-RIGHT}{72}
+\Kite*[42]{$(41-TAIL)+(0:\gr)$}{0}
+\Kite*[43]{28-HEAD}{108}
+\Kite*[44]{$(43-TAIL)+(36:\gr)$}{36}
+\Dart*[45]{44-RIGHT}{36}
+\Dart*[46]{$(44-LEFT)+(72:1)$}{72}
+\Dart*[47]{46-HEAD}{0}
+\Dart*[48]{46-HEAD}{-72}
+\Dart*[49]{46-HEAD}{-144}
+\Dart*[50]{46-HEAD}{144}
+\Kite*[51]{50-LEFT}{180}
+\Kite*[52]{50-RIGHT}{108}
+\Kite*[53]{50-RIGHT}{-108}
+\Dart*[54]{52-RIGHT}{108}
+\Dart*[55]{52-RIGHT}{180}
+\Dart*[56]{52-RIGHT}{-108}
+\Dart*[57]{45-HEAD}{180}
+\Dart*[58]{45-HEAD}{108}
+\Kite*[59]{57-LEFT}{-144}
+\Kite*[60]{57-RIGHT}{144}
+\Kite*[61]{58-LEFT}{144}
+\Kite*[62]{58-RIGHT}{72}
+\Dart*[63]{61-LEFT}{144}
+\Dart*[64]{62-RIGHT}{72}
+\Dart*[65]{38-LEFT}{-144}
+\Kite*[66]{65-LEFT}{-108}
+\Kite*[67]{65-RIGHT}{180}
+\Kite*[68]{64-LEFT}{108}
+\Kite*[69]{64-RIGHT}{36}
+\Kite*[70]{$(69-TAIL)+(-36:\gr)$}{-36}
+\Dart*[71]{$(70-LEFT)+(0:1)$}{0}
+\Kite*[72]{$(71-HEAD)+(72:1)$}{0}
+\Kite*[73]{72-HEAD}{144}
+\Dart*[74]{73-LEFT}{144}
+\Dart*[75]{73-LEFT}{72}
+\Kite*[76]{74-RIGHT}{108}
+\Kite*[77]{74-LEFT}{180}
+\Dart*[78]{$(73-HEAD)+(72:\gr)$}{36}
+\Dart*[79]{78-HEAD}{108}
+\Dart*[80]{78-HEAD}{180}
+\Dart*[81]{78-HEAD}{-108}
+\Dart*[82]{78-HEAD}{-36}
+\Kite*[83]{79-RIGHT}{72}
+\Kite*[84]{78-LEFT}{72}
+\Kite*[85]{78-LEFT}{-72}
+\Kite*[86]{82-LEFT}{0}
+\Kite*[87]{82-LEFT}{-144}
+\Kite*[88]{81-LEFT}{-72}
+\Kite*[89]{55-LEFT}{72}
+\Kite*[90]{55-LEFT}{-144}
+\Kite*[91]{55-RIGHT}{144}
+\Dart*[92]{90-LEFT}{-144}
+\Dart*[93]{91-RIGHT}{144}
+\Kite*[94]{92-LEFT}{-108}
+\Kite*[95]{92-RIGHT}{180}
+\Kite*[96]{93-RIGHT}{108}
+\end{tikzpicture}
+\end{center}
+
+Die Drachen und Pfeile mit den Kreissegmenten heißen "`Penrose-Kacheln"', nach ihrem Entdecker Roger Penrose. Das Besondere an den Penrose-Kacheln ist, dass jede Kachelung automatisch nicht-periodisch ist, also überhaupt keine Verschiebungssymmetrien besitzt. Solche Kachelsätze nennt man "`aperiodisch"'. 
+
+Kachelungen sind mehr als nur eine mathematische Spielerei. Man kann mit ihnen beispielsweise die Oberfläche von Kristallen beschreiben. Hier zum Beispiel Kochsalz (Natriumchlorid):
+\begin{center}
+\begin{tikzpicture}
+% NaCl
+\begin{scope}
+	\foreach \y [count=\yp from 0] in {1,...,4} {%
+		\foreach \x [count=\xp from 0] in {1,...,4} {%
+			\pgfmathparse{int(mod(\x+\y,2))}
+			\ifnum\pgfmathresult=0
+				\path (\xp,\yp) node[circle,fill=blue!30!white,inner sep=0.5mm](\y-\x){\tiny Na};
+			\else
+				\draw (\xp,\yp) node[circle,fill=yellow!50!white,inner sep=2mm](\y-\x){\tiny Cl};
+			\fi
+			\ifnum\yp>0 \draw (\yp-\x) -- (\y-\x); \fi
+			\ifnum\xp>0 \draw (\y-\xp) -- (\y-\x); \fi
+		}
+	}
+\end{scope}
+% Equivalent tiling
+\begin{scope}[shift={(6,0)}]
+	\foreach \y [count=\yp from 0] in {1,...,4} {%
+		\foreach \x [count=\xp from 0] in {1,...,4} {%
+			\pgfmathparse{int(mod(\x+\y,2))}
+			\ifnum\pgfmathresult=0
+				\path[draw=black,fill=blue!30!white] (\xp,\yp) node{\tiny Na}
+					++(-0.3,0.3) rectangle ++(0.6,-0.6);
+			\else
+				\path[draw=black,fill=yellow!50!white] (\xp,\yp) node{\tiny Cl}
+					++(-0.3,0.7) -- ++(0.6,0) -- ++(0.4,-0.4) -- ++(0,-0.6) -- ++(-0.4,-0.4) -- ++(-0.6,0) -- ++(-0.4,0.4) -- ++(0,0.6) -- cycle;
+			\fi
+		}
+	}
+\end{scope}
+\end{tikzpicture}
+\end{center}
+Es gibt auch nicht-periodische Kristalle, man nennt diese "`Quasikristalle"'. Das folgende Bild zeigt eine Elektronenmikroskopaufnahme eines $\text{Al}_{71}\text{Ni}_{24}\text{Fe}_{5}$-Quasikristalls aus dem Khatyrka-Meteorit:
+\begin{center}
+\resizebox{0.8\textwidth}{!}{\includegraphics{Images/quasicrystal.png}}
+
+\tiny Quelle: Bindi, L., Yao, N., Lin, C. et al. \href{https://doi.org/10.1038/srep09111}{Natural quasicrystal with decagonal symmetry}. Sci Rep 5, 9111 (2015). License:~\href{http://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. 
+\end{center}
+
+Auch das Innere von Kristallen und Quasikristallen kann man mit Kachelungen darstellen, wenn man dreidimensionale Formen als "`Kacheln"' verwendet. 
+
+\subsection*{Level 2}
+Versuche einmal, verschiedene Penrose-Kachelungen zu zeichen. Du wirst merken, dass das gar nicht so einfach ist, denn man kann sich leicht in eine "`Sackgasse"' kacheln:
+\begin{center}
+\begin{tikzpicture}
+\Kite*[1]{0,0}{0}
+\Kite*[2]{$(1-TAIL)+(72:\gr)$}{72}
+\Kite*[3]{$(1-TAIL)+(-72:\gr)$}{-72}
+\Dart*[4]{$(1-RIGHT)+(-36:1)$}{-36}
+\Kite*[5]{$(4-HEAD)+(36:1)$}{-36}
+\Dart*[6]{5-LEFT}{-36}
+\Kite*[7]{$(6-LEFT)+(144:0.5)$}{0}
+\end{tikzpicture}
+\end{center}
+
+Es gibt aber einen Trick, mit dem man beliebig große Gebiete überkacheln kann. Du startest mit einem kleinen Stück Kachelung, vielleicht sogar nur mit einer einzigen Kachel. Dann zerlegst du alle Kacheln wie in der folgenden Abbildung dargestellt:
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}[scale=1/\gr]
+\Ruler{0,0}{0}
+\KiteOutline{0,0}{0}
+\DartOutline{0,0}{0}
+\KiteDecomp{0,0}{0}
+\DartDecomp{0,0}{0}
+\end{scope}
+\KitePlain*[K]{9,-1.5}{0}[white]
+\draw[dashed,orange] (K-HEAD) -- ++(180:\gr-1) coordinate (K-CENTER)
+	(K-CENTER) -- ++(144:\gr-1)
+	(K-CENTER) -- ++(-144:\gr-1)
+	(K-CENTER) -- (K-TAIL);
+\DartPlain*[D]{9,-4.5}{0}[white]
+\draw[dashed,orange]
+	(D-TAIL) -- ++(72:\gr-1)
+	(D-TAIL) -- ++(-72:\gr-1);
+\draw (10,-1.5) node[align=center] {Zerlegter\\ Drache} (10,-4.5) node[align=center] {Zerlegter\\ Pfeil};
+\end{tikzpicture}
+\end{center}
+Bei der Zerlegung entstehen Mini-Drachen und halbe Mini-Pfeile. 
+
+Die Anlegebedingung der Originalkachelung sorgt dafür, dass sich die halben Pfeile immer zu ganzen Pfeilen ergänzen und dass in der neuen kleineren Kachelung die Anlegebedingung überall erfüllt ist. 
+\begin{center}
+\begin{tikzpicture}
+% Original patch
+\begin{scope}
+	\Kite[1]{0,0}{0}
+	\Kite[2]{$(1-TAIL)+(72:\gr)$}{72}
+	\Dart[3]{$(1-LEFT)+(36:1)$}{36}
+	\Dart[4]{1-RIGHT}{0}
+\end{scope}
+% Decomposed patch
+\begin{scope}[shift={(5,0)}]
+	\KiteRec*[1]{0,0}{0}{1}
+	\KiteRec*[2]{$(1-TAIL)+(72:\gr)$}{72}{1}
+	\DartRec*[3]{$(1-LEFT)+(36:1)$}{36}{1}
+	\DartRec*[4]{1-RIGHT}{0}{1}
+\end{scope}
+% Decomposed inflated patch
+\begin{scope}[shift={(11,0)},scale=\gr]
+	\KiteRec*[1]{0,0}{0}{1}
+	\KiteRec*[2]{$(1-TAIL)+(72:\gr)$}{72}{1}
+	\DartRec*[3]{$(1-LEFT)+(36:1)$}{36}{1}
+	\DartRec*[4]{1-RIGHT}{0}{1}
+\end{scope}
+\draw[->] (1,0) -- node[above]{\small Zerlegen} (2,0);
+\draw[->] (6,0) -- node[above]{\small Vergrößern} (7,0);
+\end{tikzpicture}
+\end{center}
+
+Nun vergrößerst du die kleine Kachelung so weit, dass die Mini-Kacheln auf Normalgröße kommen. Du erhältst eine Kachelung eines größeren Bereichs. Diesen Vorgang "`Zerlegen, dann vergrößern"' nennt man "`Inflation"'. Du kannst ihn beliebig oft wiederholen und somit beliebig große Bereiche überkacheln. 
+
+Eine interessante Eigenschaft des Inflationsprozesses ist, dass er Symmetrien erhält. Natürlich wirst du mit den Penrose-Kacheln nie eine Verschiebungssymmetrie erhalten, schließlich sind sie aperiodisch. Du kannst aber eine Spiegelsymmetrie bekommen, zum Beispiel wenn du mit einer einzelnen Kachel beginnst:
+\begin{center}
+\begin{tikzpicture}
+% Original tiling
+\begin{scope}
+	\Kite*[1]{0,0}{0}
+	\SymReflection{-1.7,0}{0.2,0}
+\end{scope}
+% Tiling once inflated
+\begin{scope}[shift={(5,0)},scale=\gr]
+	\KiteRec*[1]{0,0}{0}{1}
+	\SymReflection{-1.7,0}{0.2,0}
+\end{scope}
+% Tiling twice inflated
+\begin{scope}[shift={(12,0)},scale=\gr+1]
+	\KiteRec*[1]{0,0}{0}{2}
+	\SymReflection{-1.7,0}{0.2,0}
+\end{scope}
+\draw[->] (1,0) -- node[above]{\small Inflation} (2,0);
+\draw[->] (6,0) -- node[above]{\small Inflation} (7,0);
+\end{tikzpicture}
+\end{center}
+
+Es ist sogar eine 72°-Drehung (eine fünftel Umdrehung) möglich:
+\begin{center}
+\begin{tikzpicture}
+% Original tiling
+\begin{scope}
+	\foreach \i in {0,...,4} {\Kite*[1]{72*\i:\gr}{72*\i}}
+	\SymRotation{0,0}{72}
+\end{scope}
+% Tiling once inflated
+\begin{scope}[shift={(6,0)},scale=\gr]
+	\foreach \i in {0,...,4} {\KiteRec*[1]{72*\i:\gr}{72*\i}{1}}
+	\SymRotation{0,0}{72}
+\end{scope}
+% Tiling twice inflated
+\begin{scope}[shift={(3,-8)},scale=\gr+1]
+	\foreach \i in {0,...,4} {\KiteRec*[1]{72*\i:\gr}{72*\i}{2}}
+	\SymRotation{0,0}{72}
+\end{scope}
+\draw[->] (2,0) -- node[above]{\small Inflation} (3,0);
+\draw[->] (5.5,-3) -- node[above,sloped]{\small Inflation} (5,-4);
+\end{tikzpicture}
+\end{center}
+
+In einer Tapete kann es übrigens keine 72°-Drehsymmetrie geben, sondern nur 180°, 120°, 90° oder 60° (und Vielfache davon). Dies ist die sogenannte "`kristallographische Restriktion"'. In Frisen ist der einzige mögliche Drehwinkel 180°. 
+
+Neben dem Zerlegen einer Penrose-Kachelung gibt es auch die umgekehrte Operation: die Zusammenfassung. Dabei werden Drachen und Pfeilhälften zu größeren Drachen und Pfeilen verschmolzen:
+\begin{center}
+\begin{tikzpicture}
+% Kite
+\begin{scope}
+	\Kite*[1]{0,0}{-18}
+	\Kite*[2]{0,0}{-162}
+	\begin{scope}[shift={(-90:\gr)},rotate=-126]\HalfDartRight*[3]\end{scope}
+	\begin{scope}[shift={(-90:\gr)},rotate=-126,opacity=0.2]\HalfDartLeft*[3]\end{scope}
+	\begin{scope}[shift={(-90:\gr)},rotate=-54]\HalfDartLeft*[4]\end{scope}
+	\begin{scope}[shift={(-90:\gr)},rotate=-54,opacity=0.2]\HalfDartRight*[4]\end{scope}
+	\begin{scope}[shift={(90:1)},rotate=90,scale=\gr]\KitePlain*{0,0}{0}[green!50!white,opacity=0.5]\end{scope}
+\end{scope}
+% Dart
+\begin{scope}[shift={(6,-1)}]
+	\Kite*[1]{0,0}{-90}
+	\begin{scope}[shift={(-18:\gr)},rotate=-54]\HalfDartRight*[3]\end{scope}
+	\begin{scope}[shift={(-18:\gr)},rotate=-54,opacity=0.2]\HalfDartLeft*[3]\end{scope}
+	\begin{scope}[shift={(-162:\gr)},rotate=-126]\HalfDartLeft*[4]\end{scope}
+	\begin{scope}[shift={(-162:\gr)},rotate=-126,opacity=0.2]\HalfDartRight*[4]\end{scope}
+	\begin{scope}[shift={(90:\gr)},rotate=90,scale=\gr]\DartPlain*{0,0}{0}[blue!50!white,opacity=0.5]\end{scope}
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+Die Zusammenfassung hat zwei interessante Eigenschaften:
+\begin{enumerate}
+\item Jede Kachelung lässt sich zusammenfassen, nicht nur solche, die aus einer Zerlegung hervorgegangen sind. 
+\item Die Zusammenfassung ist eindeutig. Es gibt keine zwei verschiedenen Möglichkeiten, eine Kachelung zusammenzufassen. 
+\end{enumerate}
+
+Für den zweiten Punkt schaut man sich einen beliebigen Drachen an: Liegen an beiden seiner Stirnseiten Pfeile an, dann wird er zusammen mit den beiden anliegenden Hälften der Pfeile zu einem großen Pfeil zusammengefasst. Liegt an den Stirnseiten dagegen ein Drache und ein Pfeil an, dann wird daraus ein großer Drache. Der Fall dass an beiden Stirnseiten eines Drachens andere Drachen anliegen, ist nicht möglich, da Drachen am Kopf einen 144°-Winkel haben ($3\cdot 144^\circ>360^\circ$). 
+
+Aus der Eindeutigkeit der Zusammenfassung folgt die Aperiodizität: Angenommen, eine Kachelung aus Drachen und Pfeilen hätte eine Verschiebungssymmetrie. Wir können nun sowohl die unveränderte Kachelung als auch die verschobene Kachelung zusammenfassen. Da die Verschiebung die Originalkachelung auf sich selbst abbildet, passen beide Zusammenfassungen zu der Originalkachelung. Da diese aber eine eindeutige Zusammenfassung hat, müssen beide Zusammenfassungen gleich sein. Das bedeutet, dass die Verschiebung auch eine Symmetrie der zusammengefassten Kachelung ist. 
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}
+	\KiteRec*{0,0}{90}{1}
+	\DartRec*{-18:1}{90}{1}
+	\KiteRec*{$(-18:1)+(18:1)$}{90}{1}
+	\DartRec*{$(-18:2)+(18:1)$}{90}{1}
+	\SymTranslation{0,0.5}{2,0.5}
+\end{scope}
+\begin{scope}[shift={(6,0)}]
+	\KiteRec*{0,0}{90}{0}
+	\DartRec*{-18:1}{90}{0}
+	\KiteRec*{$(-18:1)+(18:1)$}{90}{0}
+	\DartRec*{$(-18:2)+(18:1)$}{90}{0}
+	\SymTranslation{0,0.5}{2,0.5}
+\end{scope}
+\end{tikzpicture}
+\end{center}
+Dieses Spiel lässt sich wiederholen: Wir fassen immer weiter zusammen, bis irgendwann die Kacheln größer werden als die Länge der Verschiebung. Spätestens dann kann die Verschiebung keine Symmetrie der zusammengefassten Kachelung mehr sein. Aus diesem Widerspruch folgt, dass die ursprüngliche Annahme, dass eine Verschiebungssymmetrie existiert, falsch sein muss. 
+
+Aus der Zusammenfassungsoperation folgen noch mehr interessante Eigenschaften. Stell dir vor, wir hätten die ganze Ebene mit Penrose-Kacheln gekachelt. Wir setzen einen Freiwilligen irgendwo auf der Kachelung ab und geben ihm ein Smartphone mit einer Karten-App, welche die gesamte (unendlich große) Weltkarte der Kachelung gespeichert hat. Kann er herausfinden wo er sich befindet?
+\begin{center}
+\begin{tikzpicture}
+% Draw "map"
+\begin{scope}[scale=12]
+\clip (-0.5,-0.2) rectangle (0.5,-0.8);
+\KiteRec*[1]{0,0}{90}{7}
+\end{scope}
+% Draw identical regions
+\fill[blue,opacity=0.4] (1-KL-KL-KL-KL-KL-KL-KL-TAIL) circle[radius=1];
+\fill[blue,opacity=0.4] (1-KR-KR-KL-KL-KL-KL-KL-TAIL) circle[radius=1];
+\fill[blue,opacity=0.4] (1-KR-KR-KR-KR-KL-KL-KL-TAIL) circle[radius=1];
+% Draw position marker
+\path[draw=black,fill=yellow,even odd rule] (1-KL-KL-KL-KL-KL-KL-KL-TAIL)
+	-- ++(-0.3,0.5) arc[start angle=180,end angle=0,radius=0.3] -- cycle
+	++(0,0.5) circle[radius=0.1];
+\end{tikzpicture}
+\end{center}
+
+Die Antwort ist nein. Der Kandidat kann nur endlich weit sehen, kennt also nur einen endlich großen Ausschnitt seiner Umgebung. Identische Kopien dieses Ausschnitts kommen an unendlich vielen Stellen der Karte vor. In der obigen Abbildung sind zwei solche Stellen markiert.  
+
+Um dies zu beweisen, fassen wir die Kachelung zusammen:
+\begin{center}
+\begin{tikzpicture}
+% Draw "map"
+\begin{scope}[scale=12]
+\clip (-0.5,-0.2) rectangle (0.5,-0.8);
+\KiteRec*[1]{0,0}{90}{6}
+\end{scope}
+% Draw identical regions
+\fill[blue,opacity=0.4] (1-KL-KL-KL-KL-KL-KL-LEFT) circle[radius=1];
+\fill[blue,opacity=0.4] (1-KR-KR-KL-KL-KL-KL-LEFT) circle[radius=1];
+\fill[blue,opacity=0.4] (1-KR-KR-KR-KR-KL-KL-LEFT) circle[radius=1];
+% Draw position marker
+\path[draw=black,fill=yellow,even odd rule] (1-KL-KL-KL-KL-KL-KL-LEFT)
+	-- ++(-0.3,0.5) arc[start angle=180,end angle=0,radius=0.3] -- cycle
+	++(0,0.5) circle[radius=0.1];
+\end{tikzpicture}
+\end{center}
+
+Und noch einmal:
+\begin{center}
+\begin{tikzpicture}
+% Draw "map"
+\begin{scope}[scale=12]
+\clip (-0.5,-0.2) rectangle (0.5,-0.8);
+\KiteRec*[1]{0,0}{90}{5}
+\end{scope}
+% Draw identical regions
+\fill[blue,opacity=0.4] (1-KL-KL-KL-KL-KL-HEAD) circle[radius=1];
+\fill[blue,opacity=0.4] (1-KR-KR-KL-KL-KL-HEAD) circle[radius=1];
+\fill[blue,opacity=0.4] (1-KR-KR-KR-KR-KL-HEAD) circle[radius=1];
+% Draw position marker
+\path[draw=black,fill=yellow,even odd rule] (1-KL-KL-KL-KL-KL-HEAD)
+	-- ++(-0.3,0.5) arc[start angle=180,end angle=0,radius=0.3] -- cycle
+	++(0,0.5) circle[radius=0.1];
+\end{tikzpicture}
+\end{center}
+
+Und noch einmal. Bis sich schließlich die gesamte Umgebung, die der Kandidat sehen kann, innerhalb einer einzigen riesig großen Kachel befindet:
+\begin{center}
+\begin{tikzpicture}
+% Draw "map"
+\begin{scope}[scale=12]
+\clip (-0.5,-0.2) rectangle (0.5,-0.8);
+\KiteRec*[1]{0,0}{90}{4}
+\end{scope}
+% Draw identical regions
+\fill[blue,opacity=0.4] (1-KL-KL-KL-KL-CENTER) circle[radius=1];
+\fill[blue,opacity=0.4] (1-KR-KR-KL-KL-CENTER) circle[radius=1];
+\fill[blue,opacity=0.4] (1-KR-KR-KR-KR-CENTER) circle[radius=1];
+% Draw position marker
+\path[draw=black,fill=yellow,even odd rule] (1-KL-KL-KL-KL-CENTER)
+	-- ++(-0.3,0.5) arc[start angle=180,end angle=0,radius=0.3] -- cycle
+	++(0,0.5) circle[radius=0.1];
+\end{tikzpicture}
+\end{center}
+
+Diese große Kachel kommt an unendlich vielen anderen Stellen der zusammengefassten Kachelung vor. Zerlegen wir die Kachelung wieder, so sieht die Umgebung jeder dieser Stellen gleich aus. (Sollte sich der Kandidat zufällig genau auf einer Kante oder Ecke von Kacheln befinden, dann müssen wir nach Stellen auf der Karte suchen, wo die angrenzenden Kacheln das gleiche Muster bilden. Auch solche Stellen findet man unendlich oft.)
+
+\subsection*{Level 3}
+Die Inflations-Operation aus den vorigen Abschnitt erlaubt es uns, beliebig (aber endlich) große Flächen mit Penrose-Kacheln zu füllen. Wir haben jedoch nicht gezeigt, dass man die gesamte Ebene kacheln kann. Insbesondere ist eine aus dem Inflationsprozess hervorgehende Kachelung keine Fortsetzung der ursprünglichen. Schlimmer noch: Jede so entstandene Kachelung könnte in einer "`Sackgasse"' stecken. 
+
+Hier hilft der folgende Satz ("`Extension Theorem"' aus Grünbaum, Shepard: Tilings and Patterns, Kapitel 3.8):
+\begin{theorem*}[Ausbreitungssatz]
+Sei $\mathcal{S}$ ein endlicher Satz von Kacheln, die alle homöomorph zur Kreisscheibe $D^2=\{(x,y):x^2+y^2\le 1\}\subseteq\mathbb{R}^2$ sind. Wenn man mit Kopien der Kacheln aus $\mathcal{S}$ jede beliebig große Kreisscheibe überkacheln kann, dann auch die gesamte Ebene.
+\end{theorem*}
+
+Die Voraussetzung an die Kacheln liest sich etwas technisch, dient aber letztlich nur dazu, pathologische Sonderfälle auszuschließen. Insbesondere dürfen Kacheln nicht unendlich groß sein, Löcher besitzen oder in mehrere Teile zerfallen. Im Beweis unten ist jeweils angemerkt, wenn wir eine Eigenschaft der Kacheln nutzen. 
+
+Du kannst dir mit Hilfe einfacher Gegenbeispiele überlegen, dass der Ausbreitungssatz nicht mehr gilt, wenn man unendlich große Kacheln oder $\vert\mathcal{S}\vert=\infty$ (also unendlich viele Kacheltypen) erlaubt. 
+
+Der Beweis beruht auf den Eigenschaften kompakter Mengen. Zur Erinnerung: Eine Teilmenge eines metrischen oder topologischen Raums heißt kompakt, wenn jede Folge in dieser Menge eine konvergente Teilfolge enthält. Das kartesische Produkt zweier kompakter Mengen ist wieder kompakt. Eine Teilmenge von $\mathbb{R}^n$ ist genau dann kompakt, wenn sie beschränkt und abgeschlossen ist. 
+
+\begin{proof}[Beweis]
+Zunächst legen wir ein Gitter aus Punkten über die Ebene $\mathbb{R}^2$ und nummerieren diese in spiralförmiger Reihenfolge:
+\begin{center}
+\begin{tikzpicture}
+\draw[->] (-3,0) -- (3,0) node[anchor=west]{x};
+\draw[->] (0,-3) -- (0,3) node[anchor=south]{y};
+\foreach \x/\y [count=\n from 1] in {0/0, 1/0, 1/1, 0/1, -1/1, -1/0, -1/-1, 0/-1, 1/-1, 2/-1, 2/0, 2/1, 2/2, 1/2, 0/2, -1/2, -2/2, -2/1, -2/0, -2/-1, -2/-2, -1/-2, 0/-2} {%
+	\path[fill=blue,text=blue] (\x,\y) circle[radius=0.5mm] node[anchor=south west]{\tiny$p_{\n}$};
+}
+\path[text=blue] (1,-2) node{\tiny$\cdots$};
+\end{tikzpicture}
+\end{center}
+Als Abstand der Gitterpunkte wählen wir den kleinsten Inkreisdurchmesser aller Kacheln aus $\mathcal{S}$. So ist sichergestellt, dass jede Kachel, die wir in die Ebene legen, mindestens einen dieser Gitterpunkte enthält. (Hier verwenden wir, dass die Kacheln nicht unendlich dünn sein können.)
+
+Nun wählen wir für jedes $n\in\mathbb{N}$ einen Kreis um den Ursprung, welcher die Punkte $p_1,\ldots,p_n$ enthält sowie eine Überkachelung $\mathcal{K}_n$ dieses Kreises. Betrachte die Kachelfolge $\mathcal{K}_1,\mathcal{K}_2,\mathcal{K}_3,\ldots$ aus Sicht eines Punktes $p_n$: Spätestens ab dem $n$-ten Folgenglied ist $p_n$ stets in einer Kachel enthalten. Wir bezeichnen die Kachel aus $\mathcal{K}_i$, welche $p_n$ enthält, mit $k^i_n$. Für $i<n$ ist $k^i _n$ undefiniert, da die Kachelung $\mathcal{K}_i$ den Punkt $p_n$ möglicherweise noch nicht erreicht. 
+
+Beispiel:
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}
+	\draw[->] (-3,0) -- (3,0) node[anchor=west]{x};
+	\draw[->] (0,-3) -- (0,3) node[anchor=south]{y};
+	\foreach \x/\y [count=\n from 1] in {0/0, 1/0, 1/1, 0/1, -1/1, -1/0, -1/-1, 0/-1, 1/-1, 2/-1, 2/0, 2/1, 2/2, 1/2, 0/2, -1/2, -2/2, -2/1, -2/0, -2/-1, -2/-2, -1/-2, 0/-2} {%
+		\path[fill=blue,text=blue] (\x,\y) circle[radius=0.5mm] node[anchor=south west]{\tiny$p_{\n}$};
+	}
+	\path[text=blue] (1,-2) node{\tiny$\cdots$};
+	\draw[orange] (0,0) circle[radius=1.6];
+	\draw[text=red] (-2.5,3) node{$\mathcal{K}_9$};
+	% Tiling patch K_9
+	\begin{scope}[opacity=0.5]
+		\KitePlain*[1]{1,0.5}{108}[none][red]
+		\KitePlain*[2]{$(1-LEFT)+(-108:1)$}{180}[green!50!white][red]
+		\KitePlain*[3]{2-HEAD}{36}[none][red]
+		\DartPlain*[4]{$(1-LEFT)+(144:1)$}{144}[none][red]
+		\DartPlain*[5]{4-HEAD}{72}[none][red]
+		\KitePlain*[6]{5-LEFT}{108}[none][red]
+		\KitePlain*[7]{1-HEAD}{-108}[none][red]
+		\DartPlain*[8]{4-HEAD}{-144}[none][red]
+		\KitePlain*[9]{8-RIGHT}{180}[none][red]
+		\KitePlain*[10]{$(8-HEAD)+(180:\gr)$}{180}[none][red]
+		\KitePlain*[11]{$(8-HEAD)+(108:\gr)$}{108}[none][red]
+	\end{scope}
+\end{scope}
+\begin{scope}[shift={(8,0)}]
+	\draw[->] (-3,0) -- (3,0) node[anchor=west]{x};
+	\draw[->] (0,-3) -- (0,3) node[anchor=south]{y};
+	\foreach \x/\y [count=\n from 1] in {0/0, 1/0, 1/1, 0/1, -1/1, -1/0, -1/-1, 0/-1, 1/-1, 2/-1, 2/0, 2/1, 2/2, 1/2, 0/2, -1/2, -2/2, -2/1, -2/0, -2/-1, -2/-2, -1/-2, 0/-2} {%
+		\path[fill=blue,text=blue] (\x,\y) circle[radius=0.5mm] node[anchor=south west]{\tiny$p_{\n}$};
+	}
+	\path[text=blue] (1,-2) node{\tiny$\cdots$};
+	\draw[orange] (0,0) circle[radius=2.4];
+	\draw[text=red] (-2.5,3) node{$\mathcal{K}_{10}$};
+	% Tiling patch K_10
+	\begin{scope}[opacity=0.5]
+		\KitePlain*[1]{$(0.8,0.2)+(0:\gr)$}{0}[none][red]
+		\KitePlain*[2]{$(1-TAIL)+(72:\gr)$}{72}[none][red]
+		\KitePlain*[3]{$(1-TAIL)+(144:\gr)$}{144}[none][red]
+		\KitePlain*[4]{$(1-TAIL)+(-72:\gr)$}{-72}[yellow!50!white][red]
+		\KitePlain*[5]{$(1-TAIL)+(-144:\gr)$}{-144}[none][red]
+		\DartPlain*[6]{$(1-RIGHT)+(-36:1)$}{-36}[blue!50!white][red]
+		\DartPlain*[7]{$(1-LEFT)+(36:1)$}{36}[none][red]
+		\DartPlain*[8]{$(2-LEFT)+(108:1)$}{108}[none][red]
+		\DartPlain*[9]{$(3-LEFT)+(180:1)$}{180}[none][red]
+		\DartPlain*[10]{$(5-LEFT)+(-108:1)$}{-108}[none][red]
+		\KitePlain*[11]{$(2-HEAD)+(36:\gr)$}{36}[none][red]
+		\KitePlain*[12]{$(2-HEAD)+(108:\gr)$}{108}[none][red]
+		\KitePlain*[13]{$(3-HEAD)+(108:\gr)$}{108}[none][red]
+		\KitePlain*[14]{$(3-HEAD)+(180:\gr)$}{180}[none][red]
+		\KitePlain*[15]{$(5-HEAD)+(180:\gr)$}{180}[none][red]
+		\KitePlain*[16]{$(5-HEAD)+(-108:\gr)$}{-108}[none][red]
+		\KitePlain*[17]{$(4-HEAD)+(-36:\gr)$}{-36}[none][red]
+		\KitePlain*[18]{$(4-HEAD)+(-108:\gr)$}{-108}[none][red]
+		\KitePlain*[19]{14-HEAD}{36}[none][red]
+		\KitePlain*[20]{15-HEAD}{-36}[none][red]
+		\DartPlain*[21]{$(15-LEFT)+(-144:1)$}{-144}[none][red]
+		\DartPlain*[22]{21-HEAD}{-72}[none][red]
+		\KitePlain*[23]{16-HEAD}{108}[none][red]
+		\KitePlain*[24]{18-HEAD}{36}[none][red]
+	\end{scope}
+\end{scope}
+\end{tikzpicture}
+\end{center}
+In den Abbildungen siehst du die Kachelungen $\mathcal{K}_9$ und $\mathcal{K}_{10}$ in rot eingezeichnet. Der grüne Drache ist $k^9_9$ (und auch $k^9_8$). Da $\mathcal{K}_9$ den Punkt $p_{10}$ noch nicht enthält, ist $k^9_{10}$ undefiniert. Der gelbe Drachen ist $k^{10}_9$ und der blaue Pfeil ist $k^{10}_{10}$. 
+
+Mit anderen Worten: Wenn wir nacheinander die Kachelungen $\mathcal{K}_1,\mathcal{K}_2,\mathcal{K}_3,\ldots$ auflegen, "`sieht"' der Punkt $p_n$ die Kacheln $k^n_n,k^{n+1}_n,k^{n+2}_n,\ldots$. Wir nennen dies die Kachelfolge des Punktes $p_n$. 
+
+Als nächstes müssen wir die Kacheln $k^i_n$ in einer Kachelfolge genauer beschreiben. Dazu gehören folgende Daten:
+\begin{itemize}
+\item Der Kacheltyp, also von welchem Element aus $\mathcal{S}$ diese Kachel eine Kopie ist. Dazu nummerieren wir die Elemente von $\mathcal{S}$ mit $1,\ldots,\vert\mathcal{S}\vert$. 
+\item Die Position der Kachel relativ zum Punkt $p_n$. Dazu muss in jedem Kacheltyp ein Aufhängepunkt festgelegt werden. Die Position bezüglich $p_n$ ist dann ein Zahlenpaar aus $[-U,U]\times[-U,U]$, wobei $U$ der maximale Umkreisdurchmesser aller Kacheln ist. (Hier wird verwendet, dass Kacheln nicht unendlich groß sein können.)
+\item Der Winkel, um den die Kachel gedreht ist. Dies ist eine Zahl aus dem Intervall $[0,2\pi]$. 
+\end{itemize}
+
+Beispiel:
+\begin{center}
+\begin{tikzpicture}
+	% Set of prototiles
+	\KitePlain[1]{0,0}{0}[none][red]
+	\DartPlain[2]{2,0}{0}[none][red]
+	\fill[black] (1-HEAD) circle[radius=0.5mm] (2-HEAD) circle[radius=0.5mm];
+	\path (-3,0) node{$\mathcal{S}=$};
+	\draw[decoration={brace,mirror,raise=5pt},decorate] (-2,1) -- (-2,-1);
+	\draw[decoration={brace,mirror,raise=5pt},decorate] (2.5,-1) -- (2.5,1);
+	% A tile and its tuple
+	\path[fill=blue,text=blue] (7,0) coordinate(p) circle[radius=0.5mm] node[anchor=south west]{\tiny$p_n$}
+		++(-0.6,0.7) coordinate (t);
+	\KitePlain*[3]{t}{140}[none][red]
+	\fill[black] (t) circle[radius=0.5mm];
+	\draw[black] (p) -- node[below]{\tiny$x$} (p -| t) -- node[left]{\tiny$y$} (t);
+	\draw[->,black] (3-HEAD) ++(0.25,0) arc[start angle=0,end angle=140,radius=0.25];
+	\draw[black] (3-HEAD) ++(0.1,0.4) node{\tiny$\alpha$};
+	\path (7,-1.5) node{$k^i_n=(1,x,y,\alpha)$};
+\end{tikzpicture}
+\end{center}
+
+Die Kachel $k^i_n$ ist also nichts weiter als ein Tupel aus der Menge $\{1,\ldots,\vert\mathcal{S}\vert\}\times[-U,U]^2\times[0,2\pi]$. Dies ist eine kompakte Teilmenge von $\mathbb{R}^4$. 
+
+Nun betrachten wir die Kachelfolge von $p_1$, also $k^1_1,k^2_1,k^3_1,\ldots$. Da dies eine Folge in einer kompakten Menge ist, können wir eine konvergente Teilfolge auswählen. Für jedes $k^i_1$, welches dabei weggelassen wird, löschen wir auch die zugehörige Kachelung $\mathcal{K}_i$ und damit auch alle Kacheln $k^i_n$ aus den Kachelfolgen aller weiteren Punkte. Wichtig ist, dass unendlich viele $k^i_1$ übrig bleiben und damit auch unendliche viele $\mathcal{K}_i$ sowie unendlich viele Glieder in den Kachelfolgen aller anderen Kacheln. 
+
+Der Grenzwert der nun konvergenten Kachelfolge für $p_1$ ist ein Tupel, welches eine Kachel beschreibt, die $p_1$ enthält. (Hier geht ein, dass die Kacheln abgeschlossen sind.) Diese "`Grenzkachel"' nehmen wir in unsere finale Kachelung auf. 
+
+Nun wiederholen wir dies für $p_2$: Wir wählen eine konvergente Teilfolge aus der (im vorigen Schritt bereits ausgedünnten) Kachelfolge von $p_2$ aus und löschen alle anderen Kachelungen und deren Kacheln aus den weiteren Kachelfolgen. Der Grenzwert ist entweder dieselbe Kachel wie für $p_1$ (und enthält dann auch $p_2$) oder es ist eine neue Kachel, die ohne Überlappung an die erste Kachel passt, da die Elemente der beiden Kachelfolgen jeweils aus gemeinsamen Kachelungen kamen. 
+
+Führen wir diese Konstruktion für $p_3,p_4,\ldots$ fort, so erhalten wir Schritt für Schritt eine Kachelung der gesamten Ebene. 
+\end{proof}
+
+Es ist nicht schwer zu sehen, dass der Ausbreitungssatz symmetrieerhaltend ist. Daraus folgt, dass es Penrose-Kachelungen der Ebene mit Spiegel- oder 72°-Drehsymmetrie gibt. 
+
+%------------------------------------------------------------------------------
+\newpage
+\section[Malen nach Zahlen (Algebra, Geometrie und Analysis)]{Malen nach Zahlen\\ {\large(Algebra, Geometrie und Analysis)}}\label{sec:series}
+\tikzsetfigurename{CH2-}
+\subsection*{Level 1}
+Stell dir vor du hast dein Lineal verloren. Schlimmer noch, alle Lineale, Meterstäbe, Massbänder etc. auf der Welt sind verloren gegangen. Können wir unsere Zivilisation neu aufbauen?
+
+Eigentlich geht es nur um die Beschriftung des Lineals. Ein unbeschriftetes Lineal ist nichts weiter als ein gerader Stock, so einen finden wir selbst in unserer imaginären Linealapokalypse. Auch einen Zirkel kann man sich aus primitiven Materialien bauen: ein Stift, ein Nagel und ein Stück Faden genügen. 
+
+Ein Zirkel eignet sich nicht nur, um Kreise zu zeichen. Man kann ihn auch nutzen, um Längen zu übertragen. Haben wir eine Strecke mittels zwei Punkten gegeben, so können wir den Zirkel auf diesen Abstand einstellen und die Länge anderswo -- zum Beispiel auf unserem unbeschrifteten Lineal -- abtragen. 
+
+Als erstes müssen wir uns die Länge \qty{1}{\m} verschaffen. Ursprünglich wurde der Meter als ein Zehnmillionstel des Weges vom Nordpol zum Äquator definiert. Da dies ungenau und unpraktisch war, wurde das "`Ur-Meter"' gefertigt, ein Metallstab, auf dem eine Länge -- der Meter -- abgezeichnet wurde. Das Ur-Meter lagert heute im Bureau International des Poids et Mesures im französischen Sèvres. Viele europäische Staaten besitzen Kopien davon. Für moderne Zwecke ist jedoch auch dies zu ungenau. Daher definiert man heute einen Meter als die Strecke, die das Licht im Vakuum in \SI[parse-numbers=false]{\frac{1}{299792458}}{\s} zurücklegt. 
+
+Es ist aber eigentlich gar nicht so wichtig, die genaue Länge eines Meters zu kennen, schließlich ist dies nur eine willkürlich festgelegte Länge. Wichtig ist nur, dass alle die gleiche Länge als Grundeinheit verwenden. Tatsächlich verwenden nicht alle Länder das metrische System. Zum Beispiel wird in den USA die Masseinheit Zoll (inch) verwendet (1\thinspace in=\qty{2.54}{\cm}). Eine Skala in Zoll findest du auf der Rückseite des Lineals. 
+
+Wir legen also irgendeine Länge durch zwei Punkte fest und nennen diese $1$:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](P){} node[anchor=south east]{P}
+	++(15:2) node[point](Q){} node[anchor=south west]{Q};
+\draw (P) -- node[above,sloped]{1} (Q);
+\end{tikzpicture}
+\end{center}
+
+Um daraus die Länge $2$ zu konstruieren, verlängeren wir mit dem unbeschrifteten Lineal die Strecke $\overline{\mbox{PQ}}$ zu einer Geraden und zeichnen mit dem Zirkel einen Kreis um den Punkt Q, welcher durch den Punkt P geht:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](P){} node[anchor=south east]{P}
+	++(15:2) node[point](Q){} node[anchor=south east]{Q};
+\draw[shorten >=-3cm,shorten <=-3cm] (P) -- node[above,sloped]{1} (Q);
+\draw[blue] (Q) circle[radius=2];
+\end{tikzpicture}
+\end{center}
+
+Den anderen Schnittpunkt des Kreises mit der Gerade nennen wir R. Der Abstand zwischen P und R ist genau doppelt so groß wie der zwischen P und Q, es handelt sich also um die Länge $2$. 
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](P){} node[anchor=south east]{P}
+	++(15:2) node[point](Q){} node[anchor=south east]{Q};
+\draw[shorten >=-3cm,shorten <=-3cm] (P) -- node[above,sloped]{1} (Q);
+\draw[blue] (Q) circle[radius=2];
+\draw (15:4) node[point,fill=blue](R){} node[anchor=south west,text=blue]{R};
+\draw[decoration={brace,mirror,raise=5pt},decorate,green!50!black] (P) -- (R) node[pos=0.55,below=10pt,text=green!50!black]{$2$};
+\end{tikzpicture}
+\end{center}
+
+Um die Länge $3$ zu erhalten, schlagen wir einen Kreis um R durch Q:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](P){} node[anchor=south east]{P}
+	++(15:2) node[point](Q){} node[anchor=south east]{Q}
+	++(15:2) node[point](R){} node[anchor=south east]{R};
+\draw[shorten >=-9cm,shorten <=-3cm] (P) -- node[above,sloped]{1} (Q);
+\draw[blue] (R) circle[radius=2];
+\draw (15:6) node[point,fill=blue](S){} node[anchor=south west,text=blue]{S};
+\draw[decoration={brace,mirror,raise=5pt},decorate,green!50!black] (P) -- (S) node[pos=0.55,below=10pt,text=green!50!black]{$3$};
+\end{tikzpicture}
+\end{center}
+
+Auf die gleiche Weise bekommen wir die Längen $4$, $5$ und so weiter. Mit dem Zirkel können wir diese auf ein Lineal übertragen:
+\begin{center}
+\begin{tikzpicture}
+\path[draw=black,fill=white!90!black,rounded corners=2mm] (-0.5,0) rectangle (10.5,-2);
+\foreach \i in {0,...,5} {%
+	\draw[black] (2*\i,0) -- ++(0,-0.5) node[anchor=north]{\i};
+}
+\end{tikzpicture}
+\end{center}
+
+Das ist schon ganz nützlich, aber es erlaubt uns nur, Längen bis auf eine Einheit genau zu messen. Können wir auch halbe Einheiten konstruieren?
+
+Vielleicht kennst du aus der Schule die Mittelsenkrechtenkonstruktion: Für zwei gegebene Punkte P und Q schlagen wir um jeden Punkt einen Kreis, welcher durch den jeweils anderen Punkt geht:
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-1) node[point](P){} node[anchor=south east]{P}
+	(15:1) node[point](Q){} node[anchor=south west]{Q}
+	(P) -- (Q);
+\draw[blue] (P) circle[radius=2] (Q) circle[radius=2];
+\end{tikzpicture}
+\end{center}
+
+Die Gerade durch die beiden Schnittpunkte der Kreise steht senkrecht auf $\overline{\mbox{PQ}}$ und teilt diese Strecke genau in der Mitte:
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-1) node[point](P){} node[anchor=south east]{P}
+	(15:1) node[point](Q){} node[anchor=south west]{Q}
+	(P) -- (Q);
+\draw[blue] (P) circle[radius=2] (Q) circle[radius=2];
+\draw(P) ++(75:2) node[point,fill=green!50!black](R){}
+	(P) ++(-45:2) node[point,fill=green!50!black](S){};
+\draw[green!50!black,shorten >=-5mm,shorten <=-5mm] (R) -- (S);
+\end{tikzpicture}
+\end{center}
+
+Nun wo wir die Länge $\frac{1}{2}$ kennen, können wir diese mit dem Zirkel auf das Lineal übertragen:
+\begin{center}
+\begin{tikzpicture}
+\path[draw=black,fill=white!90!black,rounded corners=2mm] (-0.5,0) rectangle (10.5,-2);
+\foreach \i in {0,...,5} {%
+	\draw[black] (2*\i,0) -- ++(0,-0.5) node[anchor=north]{\i};
+}
+\foreach \i in {0,...,4} {%
+	\draw[black] (2*\i+1,0) -- ++(0,-0.3);
+}
+\end{tikzpicture}
+\end{center}
+
+Halbieren wir die Strecke $\frac{1}{2}$ nochmals, so erhalten wir $\frac{1}{4}$, daraus $\frac{1}{8}$ und so weiter. Im Zoll-System geht man tatsächlich so vor: Kleinere Längen werden in Halb-, Viertel-, Achtel- und Sechzehntelzoll angegeben. 
+
+Das metrische System ist jedoch dezimal: Ein Dezimeter ist ein Zehntel eines Meters, ein Zentimeter ist ein Zehntel eines Dezimeters und ein Millimeter ist ein Zehntel eines Zentimeters. Die Mittelsenkrechtenkonstruktion gibt uns zwar halbe Einheiten, aber um Zehntel zu erhalten, müssen wir diese noch durch fünf teilen. Das geht so: Als erstes trägst du die Strecke, die du fünfteln möchtest, sechs mal auf einer Geraden ab: 
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-1) node[point](P-1){} node[anchor=south east]{-1}
+	(15:0) node[point](P0){} node[anchor=south east]{0}
+	(15:1) node[point](P1){} node[anchor=south east]{1}
+	(15:2) node[point](P2){} node[anchor=south east]{2}
+	(15:3) node[point](P3){} node[anchor=south east]{3}
+	(15:4) node[point](P4){} node[anchor=south east]{4}
+	(15:5) node[point](P5){} node[anchor=south east]{5};
+\draw[shorten >=-5mm,shorten <=-5mm] (P-1) -- (P5);
+\end{tikzpicture}
+\end{center}
+
+Dann konstruierst du die Mittelsenkrechte zwischen den Punkten $-1$ und $1$:
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-1) node[point](P-1){} node[anchor=south east]{-1}
+	(15:0) node[point](P0){} node[anchor=south east]{0}
+	(15:1) node[point](P1){} node[anchor=south east]{1}
+	(15:2) node[point](P2){} node[anchor=south east]{2}
+	(15:3) node[point](P3){} node[anchor=south east]{3}
+	(15:4) node[point](P4){} node[anchor=south east]{4}
+	(15:5) node[point](P5){} node[anchor=south east]{5};
+\draw[shorten >=-5mm,shorten <=-5mm] (P-1) -- (P5);
+\draw[blue] (P-1) circle[radius=2] (P1) circle[radius=2];
+\draw (P-1) ++(75:2) node[point,fill=green!50!black](Q){}
+	(P-1) ++(-45:2) node[point,fill=green!50!black](R){};
+\draw[green!50!black,shorten >=-5mm,shorten <=-5mm] (Q) -- (R);
+\end{tikzpicture}
+\end{center}
+
+Nun überträgst du mit dem Zirkel die Länge $1$ auf die Mittelsenkrechte:
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-1) node[point](P-1){} node[anchor=south east]{-1}
+	(15:0) node[point](P0){} node[anchor=south east]{0}
+	(15:1) node[point](P1){} node[anchor=south east]{1}
+	(15:2) node[point](P2){} node[anchor=south east]{2}
+	(15:3) node[point](P3){} node[anchor=south east]{3}
+	(15:4) node[point](P4){} node[anchor=south east]{4}
+	(15:5) node[point](P5){} node[anchor=south east]{5};
+\draw[shorten >=-5mm,shorten <=-5mm] (P-1) -- (P5);
+\draw ($(P-1)+(75:2)$) -- ($(P-1)+(-45:2)$);
+\draw[blue] (P0) circle[radius=1];
+\draw (P0) ++(-75:1) node[point,fill=green!50!black](Q){}
+	node[anchor=north east,text=green!50!black]{1};
+\end{tikzpicture}
+\end{center}
+
+Anschließend verbindest du sie mit der $5$:
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-1) node[point](P-1){} node[anchor=south east]{-1}
+	(15:0) node[point](P0){} node[anchor=south east]{0}
+	(15:1) node[point](P1){} node[anchor=south east]{1}
+	(15:2) node[point](P2){} node[anchor=south east]{2}
+	(15:3) node[point](P3){} node[anchor=south east]{3}
+	(15:4) node[point](P4){} node[anchor=south east]{4}
+	(15:5) node[point](P5){} node[anchor=south east]{5};
+\draw[shorten >=-5mm,shorten <=-5mm] (P-1) -- (P5);
+\draw ($(P-1)+(75:2)$) -- ($(P-1)+(-45:2)$);
+\draw (P0) ++(-75:1) node[point](Q){} node[anchor=north east]{1};
+\draw[green!50!black] (Q) -- (P5);
+\end{tikzpicture}
+\end{center}
+
+Nun zeichnest du eine Paralle zu dieser Verbindungsgerade, die durch den ursprünglichen $1$-Punkt geht. Diese Gerade schneidet die Mittelsenkrechte im Abstand $\frac{1}{5}$ vom Punkt $0$:
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-1) node[point](P-1){} node[anchor=south east]{-1}
+	(15:0) node[point](P0){} node[anchor=south east]{0}
+	(15:1) node[point](P1){} node[anchor=south east]{1}
+	(15:2) node[point](P2){} node[anchor=south east]{2}
+	(15:3) node[point](P3){} node[anchor=south east]{3}
+	(15:4) node[point](P4){} node[anchor=south east]{4}
+	(15:5) node[point](P5){} node[anchor=south east]{5};
+\draw[shorten >=-5mm,shorten <=-5mm] (P-1) -- (P5);
+\draw ($(P-1)+(75:2)$) -- ($(P-1)+(-45:2)$);
+\draw (P0) ++(-75:1) node[point](Q){} node[anchor=north east]{1};
+\draw[green!50!black] (Q) -- (P5);
+\draw[green!50!black] ($(Q)+(116.17:0.8)$) -- ($(P5)+(116.17:0.8)$);
+\draw (P0) ++(-75:0.2) node[point,fill=red]{} node[anchor=north east,text=red]{$\frac{1}{5}$};
+\end{tikzpicture}
+\end{center}
+
+Dass dies funktioniert, liegt am Strahlensatz: Die beiden parallelen Geraden schneiden die $1-2-3-4-5$-Strecke im Verhältnis $1:4$, also schneiden sie auch die $0-1$-Strecke auf der anderen Geraden im Verhältnis $1:4$. 
+
+Aber Vorsicht: Wir haben gerade eine Konstruktion verwendet, von der gar nicht klar ist, ob man sie mit Zirkel und Lineal überhaupt hinbekommt: die Parallele zu einer Geraden durch einen Punkt. 
+
+Gegeben ist eine Gerade und ein Punkt:
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-3) node[anchor=north east]{g} -- (15:3)
+	(105:2) node[point](P){} node[anchor=south east]{P};
+\end{tikzpicture}
+\end{center}
+
+Als Zwischenziel versuchen wir, die zu g senkrechte Gerade durch P zu konstruieren. Wir beginnen mit einem Kreis um P. Wie groß dieser Kreis ist, spielt keine Rolle, solange er die Gerade in zwei Punkten schneidet. 
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-3) node[anchor=north east]{g} -- (15:3)
+	(105:2) node[point](P){} node[anchor=south east]{P};
+\draw[blue] (P) circle[radius=3];
+\draw (P) ++(-26.81:3) node[point,fill=blue](Q){}
+	(P) ++(-123.19:3) node[point,fill=blue](R){};
+\end{tikzpicture}
+\end{center}
+
+Nun konstruieren wir die Mittelsenkrechte der beiden Schnittpunkte. Diese Gerade steht senkrecht auf g und geht durch P:
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-3) node[anchor=north east]{g} -- (15:3)
+	(105:2) node[point](P){} node[anchor=south east]{P};
+\draw (P) ++(-26.81:3) node[point](Q){}
+	(P) ++(-123.19:3) node[point](R){};
+\draw[blue] (Q) circle[radius=4.47] (R) circle[radius=4.47];
+\draw (R) ++(75:4.47) node[point,fill=green!50!black](S){}
+	(R) ++(-45:4.47) node[point,fill=green!50!black](T){};
+\draw[green!50!black] (105:4.5) -- (-75:4.5) node[anchor=north west,text=green!50!black]{h};
+\end{tikzpicture}
+\end{center}
+
+Das Zwischenziel ist damit erreicht: eine zu g senkrechte Gerade h, die durch P geht. Nun schlagen wir einen Kreis um P, welcher durch den Schnittpunkt von g und h geht. Wir markieren die beiden Schnittpunkte dieses Kreises mit h:
+\begin{center}
+\begin{tikzpicture}
+\draw (15:-3) node[anchor=north east]{g} -- (15:3)
+	(105:2) node[point](P){} node[anchor=south east]{P};
+\draw (105:5) -- (-75:2) node[anchor=north west]{h};
+\draw[blue] (P) circle[radius=2];
+\draw (105:4) node[point,fill=green!50!black](Q){} node[anchor=south west,text=green!50!black]{Q};
+\draw (0,0) node[point,fill=green!50!black](Q){} node[anchor=north west,text=green!50!black]{R};
+\end{tikzpicture}
+\end{center}
+
+Die Parallele zu $g$ durch P ist nun nichts weiter als die Mittelsenkrechte von Q und R.
+
+Mit dieser Konstruktion haben wir alle Hilfmittel bei der Hand, um eine Länge zu fünfteln. Wenn wir dies mit der Länge $\frac{1}{2}$ machen, erhalten wir $\frac{1}{10}$. Diese Länge können wir auf das Lineal auftragen:
+\begin{center}
+\begin{tikzpicture}
+\path[draw=black,fill=white!90!black,rounded corners=2mm] (-0.5,0) rectangle (10.5,-2);
+\foreach \i in {0,...,5} {%
+	\draw[black] (2*\i,0) -- ++(0,-0.5) node[anchor=north]{\i};
+}
+\foreach \i in {0,...,4} {%
+	\draw[black] (2*\i+1,0) -- ++(0,-0.3);
+}
+\foreach \i in {0,...,4} {%
+	\foreach \j in {1,2,3,4,6,7,8,9} {%
+		\draw[black] (2*\i+\j/5,0) -- ++(0,-0.2);
+	}
+}
+\end{tikzpicture}
+\end{center}
+
+Fertig! Wir haben mit primitiven Hilfsmitteln ein neues Lineal konstruiert. Die Linealapokalypse ist überwunden.
+
+\subsection*{Level 2}
+Aber halt! Ein paar Kleinigkeiten fehlen noch. Dein Lineal besitzt zum Beispiel auch Markierungen für die Kreiszahl $\pi=3,14159\ldots$ und die Eulerzahl $\mathrm{e}=2,71828\ldots$. Können wir diese auch mit Zirkel und Lineal konstruieren?
+
+Die Antwort auf diese Frage findet sich interessanterweise nicht in der Geometrie, sondern in der Algebra (mit etwas Unterstützung aus der Analysis). 
+
+Wenn du dir die Konstruktionen aus dem vorigen Abschnitt noch einmal durch den Kopf gehen lässt, fällt dir vielleicht auf, dass wir eine Art geometrisches Rechnen entwickelt haben. Tatsächlich kann man mit Zirkel und Lineal alle vier Grundrechenarten durchführen: Wir starten mit zwei Werten $a$ und $b$, die -- da wir geometrisch rechnen -- nicht als Zahlen sondern als Streckenlängen gegeben sind:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](A1){} -- ++(15:3) node[point](A2){};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (A1) -- (A2) node[pos=0.55,below=10pt,text=blue]{$a$};
+\draw (4,0) node[point](B1){} -- ++(-20:2) node[point](B2){};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (B1) -- (B2) node[pos=0.4,below=10pt,text=blue]{$b$};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Addition} Wir verlängern die $a$-Strecke zu einer Geraden und schlagen um einen der Endpunkte einen Kreis mit Radius $b$. Wir erhalten eine Strecke der Länge $a+b$:
+\begin{center}
+\begin{tikzpicture}
+\draw[shorten >=-3cm] (0,0) node[point](A1){} -- ++(15:3) node[point](A2){};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (A1) -- (A2) node[pos=0.55,below=10pt,text=blue]{a};
+\draw[green!50!black] (A2) circle[radius=2];
+\draw (A2) ++(15:2) node[point,fill=green!50!black](A3){};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (A2) -- (A3) node[pos=0.55,below=10pt,text=blue]{b};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (A3) -- (A1) node[pos=0.45,above=10pt,text=blue]{a+b};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Subtraktion} Hier verfahren wir genauso, nur wählen wir den anderen Schnittpunkt des Kreises mit der Gerade:
+\begin{center}
+\begin{tikzpicture}
+\draw[shorten >=-3cm] (0,0) node[point](A1){} -- ++(15:3) node[point](A2){};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (A1) -- (A2) node[pos=0.55,below=10pt,text=blue]{$a$};
+\draw[green!50!black] (A2) circle[radius=2];
+\draw (A2) ++(15:-2) node[point,fill=green!50!black](A3){};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (A2) -- (A3) node[pos=0.55,above=10pt,text=blue]{$b$};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (A3) -- (A1) node[pos=0.65,above=10pt,text=blue]{$a-b$};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Multiplikation} Zunächst verlängern wir die $a$-Strecke zu einer Geraden und übertragen die Länge $1$ auf diese Gerade. Am Startpunkt konstruieren wir eine senkrechte Gerade und übertragen die Länge $b$ auf diese:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](0){}  -- ++(0:1) node[point](1){} -- ++(0:2) node[point,fill=blue](A){} -- ++(0:1);
+\draw (0) -- (90:2) node[point,fill=blue](B){} -- ++(90:1);
+\draw[decoration={brace,mirror,raise=5pt},decorate] (0) -- (1) node[pos=0.5,below=10pt]{$1$};
+\draw[decoration={brace,mirror,raise=25pt},decorate,blue] (0) -- (A) node[pos=0.5,below=30pt,text=blue]{$a$};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (B) -- (0) node[pos=0.5,left=10pt,text=blue]{$b$};
+\end{tikzpicture}
+\end{center}
+Dann verbinden wir das Ende der $1$-Strecke mit dem Ende der $b$-Strecke und zeichnen die Parallele dazu durch das Ende der $a$-Strecke. Nach dem Strahlensatz erhalten wir eine Strecke der Länge $a\cdot b$:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](0){} -- ++(0:1) node[point](1){} -- ++(0:2) node[point,fill=blue](A){} -- ++(0:1);
+\draw (0) -- (90:2) node[point,fill=blue](B){} -- ++(90:5);
+\draw[decoration={brace,mirror,raise=5pt},decorate] (0) -- (1) node[pos=0.5,below=10pt]{$1$};
+\draw[decoration={brace,mirror,raise=25pt},decorate,blue] (0) -- (A) node[pos=0.5,below=30pt,text=blue]{$a$};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (B) -- (0) node[pos=0.5,left=10pt,text=blue]{$b$};
+\draw[green!50!black] (1) -- (B);
+\draw[green!50!black,shorten >=-1cm] (A) -- (90:6);
+\draw (90:6) node[point,fill=green!50!black]{};
+\draw[decoration={brace,mirror,raise=25pt},decorate,green!50!black] (90:6) -- (0) node[pos=0.5,left=30pt,text=green!50!black]{$a\cdot b$};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Division} Ähnlich wie bei der Multiplikation lässt sich auch hier der Strahlensatz verwenden. Wir haben diese Konstruktion bereits im vorigen Abschnitt verwendet, um durch 5 zu dividieren. 
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](0){} -- ++(0:3) node[point,fill=blue](A){} -- ++(0:1);
+\draw (0) -- ++(90:1) node[point](1){} -- ++(90:1) node[point,fill=blue](B){} -- ++(90:1);
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (0) -- (A) node[pos=0.5,below=10pt,text=blue]{$a$};
+\draw[decoration={brace,mirror,raise=5pt},decorate] (1) -- (0) node[pos=0.5,left=10pt]{$1$};
+\draw[decoration={brace,mirror,raise=25pt},decorate,blue] (B) -- (0) node[pos=0.5,left=30pt,text=blue]{$b$};
+\draw[green!50!black] (A) -- (B);
+\draw[green!50!black,shorten >=-1cm] (1) -- (0:1.5);
+\draw (0:1.5) node[point,fill=green!50!black]{};
+\draw[decoration={brace,mirror,raise=25pt},decorate,green!50!black] (0) -- (0:1.5) node[pos=0.5,below=30pt,text=green!50!black]{$\frac{a}{b}$};
+\end{tikzpicture}
+\end{center}
+
+Wir möchten nun formal festhalten, was es bedeuten soll, wenn wir sagen "`eine Zahl ist konstruierbar"'. 
+
+\begin{def*}[Konstruierbare Zahlen]
+Eine reelle Zahl $r\ge 0$ heißt konstruierbar, wenn man mit Zirkel und Lineal eine Strecke der Länge $r$, also zwei Punkte mit Abstand $r$ konstruieren kann. Dabei sind zu Beginn nur die beiden Punkte $\mathbf{0}$ und $\mathbf{1}$ (mit Abstand $1$) gegeben. Die Konstruktion darf nur aus endlich vielen Schritten bestehen. 
+
+Eine reelle Zahl $r<0$ nennen wir konstruierbar, wenn $\vert r\vert$ konstruierbar ist. 
+
+Die Menge aller konstruierbaren Zahlen bezeichnen wir mit $\mathbb{K}$, dies ist eine Teilmenge von $\mathbb{R}$. 
+\end{def*}
+
+Zunächst einmal ist die Zahl $1$ (und somit auch $-1$) konstruierbar, also $1\in\mathbb{K}$, denn der Abstand der beiden vorgegebenen Punkte $\mathbf{0}$ und $\mathbf{1}$ ist ja gerade $1$. Wir haben aber bereits viel mehr gezeigt:
+\begin{theorem*}
+Sind zwei Zahlen $a$ und $b$ konstruierbar, dann sind auch die Zahlen $a+b$, $a-b$, $a\cdot b$ und $\frac{a}{b}$ konstruierbar. 
+
+Anders ausgedrückt: Aus $a,b\in\mathbb{K}$ folgt $a+b\in\mathbb{K}$, $a-b\in\mathbb{K}$, $a\cdot b\in\mathbb{K}$ und $\frac{a}{b}\in\mathbb{K}$ (letzteres natürlich nur für $b\neq 0$). 
+\end{theorem*}
+
+Aus diesem Satz folgt unmittelbar, dass $0\in\mathbb{K}$, denn $1\in\mathbb{K}$ also $0=1-1\in\mathbb{K}$. Aber auch jede andere ganze Zahl ist konstruierbar: $2=1+1\in\mathbb{K}$, $3=2+1\in\mathbb{K}$, $4=3+1\in\mathbb{K}$ und so weiter. Es gilt also $\mathbb{Z}\subseteq\mathbb{K}$ (die Menge der ganzen Zahlen $\mathbb{Z}$ ist eine Teilmenge von $\mathbb{K}$). 
+
+Mehr noch: Jede rationale Zahl ist konstruierbar. Denn jede rationale Zahl $q\in\mathbb{Q}$ lässt sich schreiben als $q=\frac{a}{b}$ mit zwei ganzen (also konstruierbarten) Zahlen $a,b\in\mathbb{Z}$. Laut dem obigen Satz ist damit auch $q\in\mathbb{K}$. Mit anderen Worten: $\mathbb{Q}\subseteq\mathbb{K}$
+
+Sind das alle konstruierbaren Zahlen? Gilt also $\mathbb{K}=\mathbb{Q}$? Plausibel wäre das: Es gibt abzählbar viele rationale Zahlen, aber überabzählbar viele reelle. Die Menge der konstruierbaren Zahlen ist auch abzählbar groß: Jede Konstruktion einer Zahl lässt sich mit einem endlich langen Text beschreiben. Diese Texte kann man längenlexikographisch sortieren (nach Länge und bei gleicher Länge  alphabetisch) und dann durchnummerieren. Also handelt es sich um eine abzählbare Menge.\footnote{Diese Überlegung zeigt auch schon, dass nicht alle reellen Zahlen konstruierbar sein können. Da "`überabzählbar unendlich"' sehr viel größer ist als "`abzählbar unendlich"', sind sogar die meisten reellen Zahlen nicht konstruierbar.}
+
+Leider kann man bei unendlichen Teilmengen aus der Größe nicht auf Gleichheit schließen: Zum Beispiel sind die ganzen Zahlen $\mathbb{Z}$ eine Teilmenge rationalen Zahlen $\mathbb{Q}$ und beide Mengen sind abzählbar unendlich. Trotzdem sind die ganzen und die rationalen Zahlen nicht das gleiche. (Zum Vergleich, bei endlichen Mengen gilt das: Hat eine Menge der Größe $4$ eine Teilmenge mit ebenfalls Größe $4$, dann sind beide Mengen gleich.)
+
+Analog dazu ist $\mathbb{Q}$ eine abzählbare Teilmenge von $\mathbb{K}$, diese müssen deshalb aber noch lange nicht gleich sein. Es könnte auch irrationale Zahlen geben,\footnote{allerdings nur abzählbar viele!} die konstruierbar sind. Tatsächlich sind solche Zahlen gar nicht schwer zu finden:
+\NewDocumentCommand{\SqRoot}{m m o}{%
+	\draw[blue] (0,0) rectangle (#1,#2);
+	\draw[green!50!black,dashed] (0,0) -- (#1,#2);
+	\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (0,0) -- (#1,0) node[pos=0.5,below=10pt,text=blue]{#1};
+	\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (0,#2) -- (0,0) node[pos=0.5,left=10pt,text=blue]{#2};
+	\IfValueT{#3}{%
+		\draw (#1/2,#2/2) node[anchor=south east,text=green!50!black,inner sep=0]{#3};
+	}
+}
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}[shift={(0,0)},scale=3]\SqRoot{1}{1}[$\sqrt{2}$]\end{scope}
+\end{tikzpicture}
+\end{center}
+Mit Zirkel und Lineal ist es sehr einfach, ein Quadrat mit Seitenlänge $1$ zu konstruieren. Dessen Diagonale, also der Abstand zweier gegenüberliegender Eckpunkte, ist nach Pythagoras $\sqrt{1^2+1^2}=\sqrt{2}$, eine irrationale Zahl. 
+
+Mit dem gleichen Trick bekommt man noch viele weitere irrationale Wurzeln konstruiert:
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}[shift={(0,0)},scale=1]\SqRoot{2}{1}[$\sqrt{5}$]\end{scope}
+\begin{scope}[shift={(4,-0.5)},scale=1]\SqRoot{3}{2}[$\sqrt{13}$]\end{scope}
+\begin{scope}[shift={(9,-0.5)},scale=1]\SqRoot{5}{2}[$\sqrt{29}$]\end{scope}
+\end{tikzpicture}
+\end{center}
+
+Nicht alle Zahlen lassen sich als $a^2+b^2$ mit zwei ganzen Zahlen $a$ und $b$ darstellen. Die obige Konstruktion liefert zum Beispiel nicht $\sqrt{7}$. Dennoch gilt:
+
+\begin{theorem*}
+Ist $r>0$ eine konstruierbare Zahl, dann ist auch $\sqrt{r}$ konstruierbar. 
+\end{theorem*}
+\begin{proof}[Beweis]
+Wir zeichnen eine Gerade durch einen Punkt $S$, tragen links und rechts von $S$ die Längen $1$ und $r$ ab und konstruieren eine senkrechte Gerade durch $S$:
+\begin{center}
+\begin{tikzpicture}
+\draw (-2,0) node[point,fill=blue](A){} node[anchor=north east,text=blue]{A} -- (3,0) node[point,fill=blue](B){} node[anchor=north west,text=blue]{B};
+\draw (0,0) node[point](S){} node[anchor=south east]{S};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (-2,0) -- (0,0) node[pos=0.5,below=10pt,text=blue]{$1$};
+\draw[decoration={brace,mirror,raise=5pt},decorate,blue] (0,0) -- (3,0) node[pos=0.5,below=10pt,text=blue]{$r$};
+\draw[blue] (0,-0.5) -- (0,3);
+\end{tikzpicture}
+\end{center}
+Dann bestimmen wir die Mitte der Strecke $\overline{\mbox{AB}}$ und zeichnen dort einen (Halb-)Kreis, der durch A und B geht:
+\begin{center}
+\begin{tikzpicture}
+\draw (-2,0) node[point](A){} node[anchor=north east]{A} -- (3,0) node[point](B){} node[anchor=north west]{B};
+\draw (0,0) node[point](S){} node[anchor=south east]{S};
+\draw[decoration={brace,mirror,raise=5pt},decorate] (-2,0) -- (0,0) node[pos=0.5,below=10pt]{$1$};
+\draw[decoration={brace,mirror,raise=5pt},decorate] (0,0) -- (3,0) node[pos=0.5,below=10pt]{$r$};
+\draw (0,-0.5) -- (0,3);
+\draw (0.5,0) node[point,fill=blue]{};
+\draw[blue] (B) arc[start angle=0,end angle=180,radius=2.5];
+\end{tikzpicture}
+\end{center}
+Bezeichnen wir den Schnittpunkt des Kreises mit der Senkrechten als C, dann ist nach dem Satz des Thales ABC ein rechtwinkliges Dreieck:
+\begin{center}
+\begin{tikzpicture}
+\draw (-2,0) node[point](A){} node[anchor=north east]{A} -- (3,0) node[point](B){} node[anchor=north west]{B};
+\draw (0,0) node[point](S){} node[anchor=south east]{S};
+\draw[decoration={brace,mirror,raise=5pt},decorate] (-2,0) -- (0,0) node[pos=0.5,below=10pt]{$1$};
+\draw[decoration={brace,mirror,raise=5pt},decorate] (0,0) -- (3,0) node[pos=0.5,below=10pt]{$r$};
+\draw (0,-0.5) -- (0,3);
+\draw (B) arc[start angle=0,end angle=180,radius=2.5];
+\draw[blue] (0,2.44949) node[point,fill=blue](C){} node[anchor=south east]{C}
+	(A) -- (C) -- (B);
+\draw[decoration={brace,mirror,raise=5pt},decorate,green!50!black] (S) -- (C) node[pos=0.5,right=10pt,text=green!50!black]{$h$};
+\end{tikzpicture}
+\end{center}
+Nennen wir die Höhe dieses Dreiecks $h$, dann gilt nach dem Höhensatz $h^2=1\cdot r$, also $h=\sqrt{r}$. 
+\end{proof}
+
+Falls dir der Höhensatz nichts sagt, kannst du stattdessen den Satz des Pythagoras auf die Dreiecke ABC, ASC und SBC anwenden und das entstehende Gleichungssystem lösen. Auch dies liefert $h^2=r$. 
+
+Fassen wir zusammen, was wir bisher herausgefunden haben: Alle rationalen Zahlen sind konstruierbar, ebenso Wurzeln\footnote{Mit "`Wurzeln"' sind hier nur Quadratwurzeln gemeint, nicht dritte Wurzeln usw.} rationaler Zahlen und auch alle Zahlen, die man daraus mit den Grundrechenarten und weiterem Wurzelziehen bekommt. Zum Beipiel ist die Zahl
+\[\frac{3}{8}\cdot\sqrt{\frac{7}{12}+\sqrt{5}}+\frac{1}{2}\cdot\sqrt{5}\]
+konstruierbar. Mit anderen Worten: Jede Zahl, die sich mit einem Term schreiben lässt, in welchem nur rationale Zahlen, die Grundrechenarten und Wurzeln vorkommen, ist konstruierbar. Wir möchten nun zeigen, dass dies alle sind; jede Zahl, die sich nicht so schreiben lässt, ist nicht konstruierbar. 
+
+Dazu definieren wir ein Koordinatensystem in der Ebene. Wir legen dieses so, dass der Ursprung im Punkt $\mathbf{0}$ ist und Punkt $\mathbf{1}$ die Koordinaten $(1,0)$ hat:
+\begin{center}
+\begin{tikzpicture}
+\draw[->] (15:-3.5) -- (15:3.5);
+\draw[->] (105:-3.5) -- (105:3.5);
+\foreach \x in {-3,...,3} {\draw (15:\x) ++(105:-0.1) -- ++(105:0.2);}
+\foreach \y in {-3,...,3} {\draw (105:\y) ++(15:-0.1) -- ++(15:0.2);}
+\path (0,0) node[point,fill=blue](0){} node[anchor=north east,text=blue]{$\mathbf{0}$}
+	(15:1) node[point,fill=blue](1){} node[anchor=north,text=blue]{$\mathbf{1}$};
+\end{tikzpicture}
+\end{center}
+
+Nun können wir jeden Punkt der Ebene mit einem Vektor $v=(x,y)\in\mathbb{R}^2$ identifizieren. 
+
+\begin{def*}[Konstruierbare Punkte]
+Wir definieren die Menge $\mathbb{P}\subseteq\mathbb{R}^2$ aller konstruierbaren Punkte induktiv:
+\begin{itemize}
+\item $\mathbf{0}\in\mathbb{P}$ und $\mathbf{1}\in\mathbb{P}$
+\item Sind $A,B,C,D\in\mathbb{P}$, dann ist auch der Schnittpunkt der Geraden $AB$ und $CD$ in $\mathbb{P}$:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](A){} node[anchor=south east]{A};
+\draw (15:3) node[point](B){} node[anchor=north west]{B};
+\draw (1,-1) node[point,fill=blue](C){} node[anchor=west,text=blue]{C};
+\draw (1,1) node[point,fill=blue](D){} node[anchor=east,text=blue]{D};
+\draw (15:-1) -- (15:4);
+\draw[blue] (1,-2) -- (1,2);
+\draw (15:1.03527) node[point,fill=red](X){};
+\end{tikzpicture}
+\end{center}
+\item Sind $A,B,C,D\in\mathbb{P}$, dann sind auch die Schnittpunkte der Gerade $AB$ und des Kreises durch $D$ mit Mittelpunkt $C$ in $\mathbb{P}$:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](A){} node[anchor=south east]{A};
+\draw (15:4) node[point](B){} node[anchor=north west]{B};
+\draw (2,0) node[point,fill=blue](C){} node[anchor=west,text=blue]{C};
+\draw (2,1) node[point,fill=blue](D){} node[anchor=south west,text=blue]{D};
+\draw (15:-1) -- (15:5);
+\draw[blue] (C) circle[radius=1];
+\draw (15:1.07625) node[point,fill=red](X){};
+\draw (15:2.78745) node[point,fill=red](Y){};
+\end{tikzpicture}
+\end{center}
+\item Sind $A,B,C,D\in\mathbb{P}$, dann sind auch die Schnittpunkte des Kreises durch $B$ mit Mittelpunkt $A$ mit dem Kreis durch $D$ mit Mittelpunkt $C$ in $\mathbb{P}$:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](A){} node[anchor=north west]{A};
+\draw (-1,0) node[point](B){} node[anchor=east]{B};
+\draw (2,-1) node[point,fill=blue](C){} node[anchor=west,text=blue]{C};
+\draw (3,0) node[point,fill=blue](D){} node[anchor=south west,text=blue]{D};
+\draw (A) circle[radius=1];
+\draw[blue] (C) circle[radius=1.41421];
+\draw (0.6,-0.8) node[point,fill=red](X){};
+\draw (1,0) node[point,fill=red](Y){};
+\end{tikzpicture}
+\end{center}
+\end{itemize}
+\end{def*}
+
+Diese Definition entspricht im Wesentlichen den informell definierten Konstruktionsprinzipien von zuvor, mit einer Ausnahme: Der Zirkel kann jetzt nicht mehr direkt zum Übertragen von Längen verwendet werden. Man nennt dies auch einen "`kollabierenden Zirkel"'. Man kann mit ihm Kreise zeichnen, aber sobald er vom Papier abgehoben wird, "`vergisst"' er seine eingestellte Länge. Das macht nichts, denn Längen lassen sich mit Hilfe von Parallelen weiterhin vom einem Punkt zu einem anderen übertragen, hier zum Beispiel die Strecke $\overline{AB}$ zum Punkt $C$:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[point](A){} node[anchor=north west]{$A$};
+\draw (-1,0) node[point](B){} node[anchor=east]{$B$};
+\draw (105:1) node[point,fill=blue](Bp){} node[anchor=south east,text=blue]{$B^\prime$};
+\draw (15:4) node[point](C){} node[anchor=west]{$C$};
+\draw (C) ++(105:1) node[point,fill=green!50!black](D){} node[anchor=south west,text=green!50!black]{$D$};
+\draw (A) -- (B) (A) -- (C);
+\draw[blue] (A) -- (Bp);
+\draw[blue,shorten <=-5mm,shorten >=-5mm] (C) -- (D);
+\draw (A) circle[radius=1];
+\draw[green!50!black,shorten <=-1cm,shorten >=-1cm] (Bp) -- (D);
+\end{tikzpicture}
+\end{center}
+
+Der Grund warum wir die Definition strenger gefasst haben als bisher, ist, dass wir jetzt beweisen möchten, dass Konstruktionen mit Zirkel und Lineal bestimmte Dinge \emph{nicht} tun können. Das geht umso einfacher, je primitiver die erlaubten Schritte sind. 
+
+Der folgende Satz liefert den Zusammenhang zwischen konstruierbaren Punkten und Zahlen. 
+\begin{theorem*}
+Ein Punkt $P=(x,y)\in\mathbb{R}^2$ ist genau dann konstruierbar, wenn seine Koordinaten $x$ und $y$ konstruierbare Zahlen sind. 
+\end{theorem*}
+\begin{proof}[Beweisskizze]~\\
+"`$\Rightarrow$"': Sei $P$ konstruierbar. Die $x$- und $y$-Achse können wir aus den Punkten $\mathbf{0}$ und $\mathbf{1}$ konstruieren. Anschließend konstruieren wir die Parallele zur $y$-Achse durch den Punkt $P$. Diese schneidet die $x$-Achse genau bei $x$. Für die Zahl $y$ verfahren wir analog.\\
+"`$\Leftarrow$"': Da $x$ konstruierbar ist, können wir diese Länge auf der $x$-Achse abtragen, sprich den Punkt $(x,0)$ konstruieren, und die Senkrechte zur $x$-Achse durch diesen Punkt bilden. Tun wir das gleiche für $y$ und die $y$-Achse, dann schneiden sich die beiden Senkrechten im Punkt $P$. 
+\end{proof}
+
+\begin{theorem*}
+Die Koordinaten jedes konstruierbaren Punktes lassen sich als Terme schreiben, in denen nur rationale Zahlen, die Grundrechenarten, sowie Wurzeln vorkommen. 
+\end{theorem*}
+
+\begin{proof}[Beweis]
+Der Beweis ist induktiv, er hangelt sich entlang der induktiven Definition von konstruierbaren Punkten:
+\begin{itemize}
+\item Die Punkte $\mathbf{0}=(0,0)$ und $\mathbf{1}=(1,0)$ haben rationale Koordinaten.
+\item Sei $P$ ein Punkt, der als Schnitt zweier Geraden $AB$ und $CD$ entstanden ist. Als Induktionsvoraussetzung können wir annehmen, dass die Koordinaten von $A=(a_x,a_y)$, $B=(b_x,b_y)$, $C=(c_x,c_y)$ und $D=(d_x,d_y)$ allesamt die beschriebene Form haben. Die Gleichungen der beiden Geraden sehen so aus:
+\begin{align*}
+(x,y)&=(a_x,a_y)+s\cdot(b_x-a_x,b_y-a_y)\cr
+(x,y)&=(c_x,c_y)+t\cdot(d_x-c_x,d_y-c_y)
+\end{align*}
+Um den Schnittpunkt zu erhalten, setzen wir sie gleich:
+\begin{align*}
+a_x+s\cdot(b_x-a_x)&=c_x+t\cdot(d_x-c_x)&(1)\cr
+a_y+s\cdot(b_y-a_y)&=c_y+t\cdot(d_y-c_y)&(2)\cr
+\end{align*}
+Dieses Gleichungssystem können wir beispielsweise nach $s$ auflösen, indem wir die erste Gleichung mit $d_y-c_y$ und die zweite mit $d_x-c_x$ multiplizieren und sie dann voneinander subtrahieren. Setzen wir dieses $s$ in die erste Geradengleichung ein, so erhalten wir den Schnittpunkt.\\
+Wir brauchen diese Rechnung gar nicht zu Ende zu führen, schließlich interessieren uns die genauen Koordinaten des Schnittpunktes gar nicht. Es genügt, zu sehen, dass in diesem Termen nur die Grundrechenarten und die Koordinaten $a_x,a_y,b_x,\ldots$ vorkommen. Letztere wiederum lassen sich mit rationalen Zahlen, den Grundrechenarten und Wurzeln schreiben. Die Terme für die Schnittpunktkoordinaten haben also die gewünschte Form. 
+\item Sei $P$ ein Punkt, der als Schnitt der Gerade $AB$ und des Kreises durch $D$ mit Mittelpunkt $C$ entstanden ist. Die Gleichungen lauten:
+\begin{align*}
+(x,y)&=(a_x,a_y)+s\cdot(b_x-a_x,b_y-a_y)\cr
+\vert(x,y)-(c_x,c_y)\vert&=\vert(c_x,c_y)-(d_x,d_y)\vert
+\end{align*}
+Ausgeschrieben wird die Kreisgleichung zu:
+\[(x-c_x)^2+(y-c_y)^2=(c_x-d_x)^2+(c_y-d_y)^2\]
+Einsetzen der Geradengleichung führt auf:
+\[(a_x+s\cdot(b_x-a_x)-c_x)^2+(a_y+s\cdot(b_y-a_y)-c_y)^2=(c_x-d_x)^2+(c_y-d_y)^2\]
+Dies liefert eine quadratische Gleichung für $s$, welche sich mit der Mitternachtsformel lösen lässt. Auch diese Rechnung brauchen wir nicht im Detail durchführen, um zu sehen, dass sich das Ergebnis aus den Grundrechenarten und Wurzeln zusammensetzt. 
+\item Sei $P$ ein Punkt, der als Schnitt des Kreises durch $B$ mit Mittelpunkt $A$ mit dem Kreis durch $D$ mit Mittelpunkt $C$ entstanden ist. Die Gleichungen lauten:
+\begin{align*}
+\vert(x,y)-(a_x,a_y)\vert&=\vert(a_x,a_y)-(b_x,b_y)\vert\cr
+\vert(x,y)-(c_x,c_y)\vert&=\vert(c_x,c_y)-(d_x,d_y)\vert
+\end{align*}
+Oder ausgeschrieben:
+\begin{align*}
+(x-a_x)^2+(y-a_y)^2=(a_x-x_x)^2+(a_x-d_y)^2\cr
+(x-c_x)^2+(y-c_y)^2=(c_x-d_x)^2+(c_y-d_y)^2
+\end{align*}
+Ausmultiplizieren auf den linken Seiten ergibt:
+\begin{align*}
+x^2-2\cdot x\cdot a_x+a_x^2+y^2-2\cdot y\cdot a_y+a_y^2=(a_x-x_x)^2+(a_x-d_y)^2\cr
+x^2-2\cdot x\cdot c_x+c_x^2+y^2-2\cdot y\cdot c_y+c_y^2=(c_x-d_x)^2+(c_y-d_y)^2
+\end{align*}
+Subtrahiert man diese Gleichungen voneinander, so fallen $x^2$ und $y^2$ weg. Die verbleibende Gleichung ist eine lineare Gleichung, welche eine Gerade beschreibt, auf der $P$ liegt. Das Problem vereinfacht sich also auf den Fall "`Schnitt Kreis-Gerade"', welchen wir bereits abgehandelt haben.
+\end{itemize}
+\end{proof}
+
+Wir haben nun eine vollständige algebraische Charakterisierung von konstruierbaren Zahlen:
+\begin{theorem*}
+Eine Zahl ist dann und nur dann konstruierbar, wenn sie sich als ein Term schreiben lässt, welcher nur aus rationalen Zahlen, den Grundrechenarten und (Quadrat\nobreakdash-)Wurzeln besteht.
+\end{theorem*}
+
+\subsection*{Level 3}
+Das beantwortet noch nicht unsere Frage, ob die Zahlen $\pi$ und $\mathrm{e}$ konstruierbar sind. Schließlich wäre es denkbar, dass sich diese Zahlen mit (womöglich sehr komplizierten) Termen aus rationalen Zahlen, den Grundrechenarten und Wurzeln ausdrücken lassen. 
+
+Um dies genauer zu untersuchen, erinnern wir uns an einen Begriff aus der Algebra: 
+Ein \emph{Körper} ist eine Menge $\mathbb{L}$ mit zwei Operationen
+\[+:\mathbb{L}\times\mathbb{L}\to\mathbb{L}\quad\text{und}\quad\cdot:\mathbb{L}\times\mathbb{L}\to\mathbb{L}.\]
+Beide Operationen müssen assoziativ und kommutativ sein und zusammen das Distributivgesetz erfüllen. Es muss neutrale Elemente geben ($0$ für $+$ und $1$ für $\cdot$). Außerdem muss jedes Element $a\in\mathbb{L}$ ein additives Inverses $-a$ besitzen und für $a\neq 0$ auch ein multiplikatives Inverses $a^{-1}$. 
+
+Informell zusammengefasst: Ein Körper ist eine Menge, in der man die vier Grundrechenarten durchführen kann und wo die üblichen Rechenregeln gelten. Zum Beispiel bilden die reellen Zahlen $\mathbb{R}$ einen Körper. 
+
+Sei $\mathbb{M}$ ein Körper und $\mathbb{L}\subseteq\mathbb{M}$ eine Teilmenge davon. Angenommen, $\mathbb{L}$ ist abgeschlossen unter den Grundrechenoperationen, es gelte also für alle $a,b\in\mathbb{L}$, dass $a+b\in\mathbb{L}$, $a-b\in\mathbb{L}$, $a\cdot b\in\mathbb{L}$ und falls $b\neq 0$ auch $\frac{a}{b}\in\mathbb{L}$. Dann ist $\mathbb{L}$ selbst auch ein Körper mit den von $\mathbb{M}$ geerbten Operationen. Man nennt $\mathbb{L}$ einen \emph{Teilkörper} von $\mathbb{M}$ und umgekehrt $\mathbb{M}$ eine Körpererweiterung von $\mathbb{L}$. 
+
+Beispielsweise ist $\mathbb{Q}$ ein Teilkörper von $\mathbb{R}$. Auch die Menge der konstruierbaren Zahlen $\mathbb{K}$ ist ein Teilkörper von $\mathbb{R}$; dies haben wir im vorigen Abschnitt bewiesen. Wir haben auch gezeigt, dass alle rationalen Zahlen konstruierbar sind, $\mathbb{K}$ ist also eine Körpererweiterung von $\mathbb{Q}$. 
+
+Körper sind nicht immer unter Wurzelziehen abgeschlossen. Zum Beispiel ist $2\in\mathbb{Q}$, aber $\sqrt{2}\not\in\mathbb{Q}$. Man kann aber einen etwas größeren Teilkörper von $\mathbb{R}$ finden, welcher $\sqrt{2}$ enthält. Allgemein geht das so:
+
+\begin{theorem*}
+Sei $\mathbb{L}$ ein Teilkörper von $\mathbb{R}$ und $a>0$ ein Element von $\mathbb{L}$, dessen Wurzel nicht bereits in $\mathbb{L}$ enthalten ist. Dann ist die Menge $\mathbb{L}[\sqrt{a}]$ (ausgesprochen "`$\mathbb{L}$ adjungiert $\sqrt{a}$"'), welche wie folgt definiert ist, ein Teilkörper von $\mathbb{R}$:
+\[\mathbb{L}[\sqrt{a}]=\left\{\alpha+\beta\cdot\sqrt{a}:\alpha,\beta\in\mathbb{L}\right\}\]
+$\mathbb{L}[\sqrt{a}]$ enthält $\mathbb{L}$ als Teilmenge (ist also eine Körpererweiterung von $\mathbb{L}$) und enthält außerdem das Element $\sqrt{a}$. Es ist sogar der kleinste Teilkörper von $\mathbb{R}$ mit diesen Eigenschaften. 
+\end{theorem*}
+\begin{proof}[Beweis]
+Zunächst einmal ist $\mathbb{L}[\sqrt{a}]$ eine Teil\emph{menge} von $\mathbb{R}$, da alle Zahlen der Form $\alpha+\beta\cdot\sqrt{a}\in\mathbb{R}$ sind. Wir müssen also nur noch zeigen, dass $\mathbb{L}[\sqrt{a}]$ unter den Grundrechenoperationen abgeschlossen ist. Seien dazu $r_1=\alpha_1+\beta_1\cdot\sqrt{a},r_2=\alpha_2+\beta_2\cdot\sqrt{a}\in\mathbb{L}[\sqrt{a}]$. Dann gilt:
+\begin{align*}
+% Addition
+r_1+r_2&=(\alpha_1+\beta_1\cdot\sqrt{a})+(\alpha_2+\beta_2\cdot\sqrt{a})=(\underbrace{\alpha_1+\alpha_2}_{\in\mathbb{L}})+(\underbrace{\beta_1+\beta_2}_{\in\mathbb{L}})\cdot\sqrt{a}\in\mathbb{L}[\sqrt{a}]\cr
+% Subtraction
+r_1-r_2&=(\alpha_1+\beta_1\cdot\sqrt{a})-(\alpha_2+\beta_2\cdot\sqrt{a})=(\underbrace{\alpha_1-\alpha_2}_{\in\mathbb{L}})+(\underbrace{\beta_1-\beta_2}_{\in\mathbb{L}})\cdot\sqrt{a}\in\mathbb{L}[\sqrt{a}]\cr
+% Multiplication
+r_1\cdot r_2&=(\alpha_1+\beta_1\cdot\sqrt{a})\cdot(\alpha_2+\beta_2\cdot\sqrt{a})\cr
+&=(\underbrace{\alpha_1\cdot\alpha_2+\beta_1\cdot\beta_2\cdot a}_{\in\mathbb{L}})+(\underbrace{\alpha_1\cdot\beta_2+\alpha_2\cdot\beta_1}_{\in\mathbb{L}})\cdot\sqrt{a}\in\mathbb{L}[\sqrt{a}]\cr
+% Division
+\frac{r_1}{r_2}&=\frac{\alpha_1+\beta_1\cdot\sqrt{a}}{\alpha_2+\beta_2\cdot\sqrt{a}}
+=\frac{(\alpha_1+\beta_1\cdot\sqrt{a})\cdot(\alpha_2-\beta_2\cdot\sqrt{a})}{(\alpha_2+\beta_2\cdot\sqrt{a})\cdot(\alpha_2-\beta_2\cdot\sqrt{a})}\cr
+&=\frac{(\alpha_1\cdot\alpha_2-\beta_1\cdot\beta_2\cdot a)+(\alpha_2\cdot\beta_1-\alpha_1\cdot\beta_2)\cdot\sqrt{a}}{\alpha_2^2-\beta_2^2\cdot a}\cr
+&=\underbrace{\frac{\alpha_1\cdot\alpha_2-\beta_1\cdot\beta_2\cdot a}{\alpha_2^2-\beta_2^2\cdot a}}_{\in\mathbb{L}}+\underbrace{\frac{\alpha_2\cdot\beta_1-\alpha_1\cdot\beta_2}{\alpha_2^2-\beta_2^2\cdot a}}_{\in\mathbb{L}}\cdot\sqrt{a}
+\in\mathbb{L}[\sqrt{a}]
+\end{align*}
+Bei der letzten Rechnung ist zu beachten, dass wir $r_2=\alpha_2+\beta_2\cdot\sqrt{a}\neq 0$ voraussetzen. Daraus folgt, dass auch $\alpha_2-\beta_2\cdot\sqrt{a}\neq 0$ ist, denn wäre $\alpha_2-\beta_2\cdot\sqrt{a}=0$, also $\alpha_2=\beta_2\cdot\sqrt{a}$, dann wären entweder $\alpha_2=\beta_2=0$ oder $\sqrt{a}=\frac{\alpha_2}{\beta_2}\in\mathbb{L}$, beides im Widerspruch zu unseren Annahmen. 
+\end{proof}
+
+Ist $\mathbb{L}$ ein Körper und $\mathbb{M}$ eine Körpererweiterung davon, dann kann man $\mathbb{M}$ als $\mathbb{L}$-Vektorraum auffassen: In der Tat lassen sich die "`Vektoren"' (die Elemente von $\mathbb{M}$) addieren, subtrahieren und mit "`Skalaren"' (Elementen von $\mathbb{L}$) multiplizieren. Um $\mathbb{M}$ als $\mathbb{L}$-Vektorraum zu erkennen, muss man quasi nur "`vergessen"', dass man auch Elemente aus $\mathbb{M}\setminus\mathbb{L}$ miteinander multiplizieren kann. 
+
+Welchen Nutzen haben wir von dieser Anschauung? Wir wissen zunächst wenig über Körper, aber viel über Vektorräume. Wir können also sämtliche Theorie über Vektorräume, die wir in der linearen Algebra kennen gelernt haben, auf Körpererweiterungen anwenden. 
+
+Betrachten wir als Beispiel die Körpererweiterung $\mathbb{Q}[\sqrt{2}]=\{\alpha+\beta\cdot\sqrt{2}:\alpha,\beta\in\mathbb{Q}\}$ des Körpers $\mathbb{Q}$. Aufgefasst als $\mathbb{Q}$-Vektorraum hat $\mathbb{Q}[\sqrt{2}]$ die Dimension $2$, denn $\{1,\sqrt{2}\}$ ist eine Basis: Dass es ein Erzeugendensystem ist, ist schon nach Definition der Menge $\mathbb{Q}[\sqrt{2}]$ klar. Für die lineare Unabhängigkeit nehmen wir an, dass $\alpha\cdot 1+\beta\cdot\sqrt{2}=0$ für $\alpha,\beta\in\mathbb{Q}$. Wäre $\beta\neq 0$, dann würde daraus $\sqrt{a}=\frac{\alpha}{\beta}\in\mathbb{Q}$ folgen, Widerspruch. Also muss $\beta=0$ sein und somit auch $\alpha=0$. 
+
+Mit der gleichen Vorgehensweise kann man zeigen:
+\begin{theorem*}
+Ist $\mathbb{L}$ ein Teilkörper von $\mathbb{R}$, $a\in\mathbb{L}$ und $\sqrt{a}\not\in\mathbb{L}$, so hat $\mathbb{L}[\sqrt{a}]$ als $\mathbb{L}$-Vektorraum Basis $\{1,\sqrt{a}\}$ und Dimension $2$.
+\end{theorem*}
+
+Erinnern wir uns noch einmal an unser ursprünliches Ziel: die konstruierbaren Zahlen. Dort erlauben wir wiederholtes Wurzelziehen. Wir müssen uns deshalb "`Türme"' von Körpererweiterungen anschauen. Zum Beispiel ist die konstruierbare Zahl
+\[\frac{3}{8}\cdot\sqrt{\frac{7}{12}+\sqrt{5}}+\frac{1}{2}\cdot\sqrt{5}\]
+ein Element von $(\mathbb{Q}[\sqrt{5}])\left[\sqrt{\frac{7}{12}+\sqrt{5}}\right]$, welches eine Körpererweiterung von $\mathbb{Q}[\sqrt{5}]$ ist, welches wiederum eine Körpererweiterung von $\mathbb{Q}$ ist. Der folgende Satz sagt, dass sich die Dimensionen bei solchen Erweiterungstürmen multiplizieren:
+
+\begin{theorem*}
+Sei $\mathbb{M}$ eine Körpererweiterung von $\mathbb{L}$ und $\mathbb{L}$ eine Körpererweiterung von $\mathbb{Q}$. Die Dimension von $\mathbb{M}$ als $\mathbb{L}$-Vektorraum sei $s$ und die Dimension von $\mathbb{L}$ als $\mathbb{Q}$-Vektorraum sei $t$. Dann ist die Dimension von $\mathbb{M}$ als $\mathbb{Q}$-Vektorraum $s\cdot t$.
+\end{theorem*}
+\begin{proof}[Beweisskizze]
+Ist $\{m_1,\ldots,m_s\}$ eine $\mathbb{L}$-Basis von $\mathbb{M}$ und $\{\ell_1,\ldots,\ell_t\}$ eine $\mathbb{Q}$-Basis von $\mathbb{L}$, dann ist $\{m_i\cdot\ell_j:1\le i\le s,1\le j\le t\}$ eine $\mathbb{Q}$-Basis von $\mathbb{M}$. 
+\end{proof}
+
+Wir sind jetzt in der Lage, eine Eigenschaft zu formulieren, welche alle konstruierbaren Zahlen besitzen, $\mathrm{e}$ und $\pi$ jedoch nicht:
+\begin{def*}
+Eine Zahl $r\in\mathbb{R}$ heißt \emph{algebraisch}, wenn sie Nullstelle eines Polynoms (nicht das Nullpolynom) mit rationalen Koeffizienten ist. 
+\end{def*}
+
+\begin{theorem*}
+Sei $\mathbb{L}\supseteq\mathbb{Q}$ eine Körpererweiterung und die Dimension $d$ von $\mathbb{L}$ als $\mathbb{Q}$-Vektorraum sei endlich. Dann sind alle Elemente von $\mathbb{L}$ algebraisch.
+\end{theorem*}
+\begin{proof}[Beweis]
+Sei $\ell\in\mathbb{L}$ ein beliebiges Element. Dann sind die Elemente $\ell^0,\ell^1,\ldots,\ell^d$ (aufgefasst als Vektoren) linear abhängig, da es mehr als die Dimension sind. Es gibt also eine nicht-triviale Linearkombination $\alpha_0\cdot\ell^0+\alpha_1\cdot\ell^1+\ldots+\alpha_d\cdot\ell^d=0$ mit $\alpha_0,\ldots,\alpha_d\in\mathbb{Q}$. Somit ist $\alpha_0\cdot x^0+\alpha_1\cdot x^1+\ldots+\alpha_d\cdot x^d$ ein Polynom mit rationalen Koeffizienten, welches $a$ als Nullstelle hat. 
+\end{proof}
+
+\begin{theorem*}
+Alle konstruierbaren Zahlen sind algebraisch. 
+\end{theorem*}
+\begin{proof}[Beweis]
+Jede konstruierbare Zahl ist in einer Körpererweiterung $\mathbb{L}$ von $\mathbb{Q}$ enthalten, die sich aus einem Turm von Erweiterungen mit jeweils Dimension $2$ ergibt. Daher ist die Dimension von $\mathbb{L}$ als $\mathbb{Q}$-Vektorraum $2^n$ (wobei $n$ die Höhe des Turms ist), also endlich. 
+\end{proof}
+
+Übrigens sind nicht alle algebraischen Zahlen konstruierbar. Zum Beispiel ist die Zahl $\sqrt[3]{2}$ algebraisch (Nullstelle des Polynoms $x^3-2$), aber nicht konstruierbar. Um dies zu zeigen, beweist man, dass die Dimension jeder $\mathbb{Q}$-Erweiterung, welche $\sqrt[3]{2}$ enthält, durch $3$ teilbar ist (also keine Zweierpotenz). 
+
+Das letzte noch fehlende Puzzleteil kommt aus der Analysis:
+\begin{theorem*}
+Die Zahlen $\pi$ und $\mathrm{e}$ sind nicht algebraisch und somit nicht konstruierbar. 
+\end{theorem*}
+\begin{proof}[Beweis]
+Siehe \href{https://de.wikibooks.org/wiki/Beweisarchiv:_Algebra:_K\%C3\%B6rper:_Transzendenz_von_e_und_\%CF\%80}{hier}.
+\end{proof}
+
+Eine Folge davon ist, dass es nicht möglich ist, mit Zirkel und Lineal aus einem Kreis ein flächengleiches Quadrat zu machen. Wäre dies möglich, dann könnte man vom Einheitskreis ausgehend ein Quadrat mit Seitenlänge $\sqrt{\pi}$ und damit die Zahl $\pi$ konstruieren. Diese sogenannte "`Quadratur des Kreises"' ist ein klassisches Problem, welches seinen Weg in die Umgangssprache gefunden als Synonym für ein unmögliches Unterfangen. 
+
+%------------------------------------------------------------------------------
+\newpage
+\section[Rechnen und Speichern (Logik und Informatik)]{Rechnen und Speichern\\ {\large(Logik und Informatik)}}\label{sec:logic}
+\tikzsetfigurename{CH3-}
+\subsection*{Level 1}
+Computer arbeiten mit nur zwei Werten: 0 und 1. Liegt an einer Leitung Spannung an, dann repräsentiert das eine 1. Liegt keine Spannung an, dann stellt dies eine 0 dar. 
+
+Um mit Nullen und Einsen zu rechnen, verwendet man Gatter. Das sind kleine elektronische Schaltungen, die ganz primitive Operationen durchführen. Ein Gatter hat einen oder mehrere Eingänge und typischerweise einen Ausgang. 
+
+Das einfachste Gatter ist das NICHT-Gatter, üblicherweise englisch als NOT-Gatter bezeichnet. Das NOT-Gatter hat einen Eingang. Bekommt es dort eine 0 eingegeben, so gibt es am Ausgang eine 1 aus. Bekommt es dagegen eine 1, dann spuckt es 0 aus. 
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd not port](NOT1){}
+	(NOT1.in) node[anchor=east]{0}
+	(NOT1.out) node[anchor=west]{1};
+\draw (6,0) node[ieeestd not port](NOT2){}
+	(NOT2.in) node[anchor=east]{1}
+	(NOT2.out) node[anchor=west]{0};
+\end{tikzpicture}
+\end{center}
+
+Die Bezeichnung NICHT- bzw. NOT-Gatter kommt aus der Logik. Auch dort arbeitet man mit Nullen und Einsen, allerdings interpretiert man sie als Wahrheitswerte: 0 steht für falsch und 1 für wahr. Ein NOT-Gatter berechnet die Verneinung einer Aussage A, also die Aussage "`NICHT A"'. 
+
+Ein interessanteres Beispiel ist das UND-Gatter, auch AND-Gatter genannt. Es hat zwei Eingänge, A und B. Am Ausgang erhält man eine 1, wenn bei A eine 1 eingegeben wird UND bei B eine 1 eingegeben wird, daher der Name. Steht dagegen an einem der Eingänge (oder an beiden) eine 0, dann gibt das Gatter 0 aus. 
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd and port](AND1){}
+	(AND1.in 1) node[anchor=east]{0}
+	(AND1.in 2) node[anchor=east]{0}
+	(AND1.out) node[anchor=west]{0};
+\draw (6,0) node[ieeestd and port](AND2){}
+	(AND2.in 1) node[anchor=east]{0}
+	(AND2.in 2) node[anchor=east]{1}
+	(AND2.out) node[anchor=west]{0};
+\draw (0,-3) node[ieeestd and port](AND3){}
+	(AND3.in 1) node[anchor=east]{1}
+	(AND3.in 2) node[anchor=east]{0}
+	(AND3.out) node[anchor=west]{0};
+\draw (6,-3) node[ieeestd and port](AND4){}
+	(AND4.in 1) node[anchor=east]{1}
+	(AND4.in 2) node[anchor=east]{1}
+	(AND4.out) node[anchor=west]{1};
+\end{tikzpicture}
+\end{center}
+
+Einzelne Gatter sind nicht besonders nützlich, aber wenn man mehrere zusammen schaltet, ergeben sich interessante Funktionen. Betrachten wir zum Beispiel den Türöffner einer Waschmaschine. Er soll die Tür entriegeln (1 ausgeben), wenn der entsprechende Knopf gedrückt ist (1), aber nur falls der Wasserstandssensor kein Wasser in der Trommel erkennt (0). 
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd and port](AND){}
+	(AND.in 2) |- ++(-1,-1) node[ieeestd not port,anchor=out](NOT){}
+	(NOT.in) node[anchor=east]{Wasser}
+	(AND.in 1) -- ++(0,1) coordinate (X) -- (X -| NOT.in) node[anchor=east]{Knopf}
+	(AND.out) node[anchor=west]{Türöffner};
+\end{tikzpicture}
+\end{center}
+
+Ein besonders wichtiges Gatter ist das NICHT-UND-Gatter, kurz NAND-Gatter (Abkürzung von NOT AND). Es verhält sich wie das AND-Gatter, gibt aber immer genau das Gegenteil von diesem aus. Man kann ein NAND-Gatter aus einem AND- und einem NOT-Gatter zusammen setzen:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd and port](AND){}
+	(AND.out) node[ieeestd not port,anchor=in](NOT){}
+	(AND.in 1) node[anchor=east]{A}
+	(AND.in 2) node[anchor=east]{B}
+	(NOT.out) node[anchor=west]{Y};
+\draw (5,0) node{\huge =};
+\draw (8,0) node[ieeestd nand port](NAND){}
+	(NAND.in 1) node[anchor=east]{A}
+	(NAND.in 2) node[anchor=east]{B}
+	(NAND.out) node[anchor=west]{Y};
+\end{tikzpicture}
+\end{center}
+
+Oft stellt man die Funktion eines Gatters oder einer Gatterschaltung als Tabelle dar. Die Funktionstabelle für das NAND-Gatter sieht so aus:
+\begin{center}
+\begin{tabular}{cc|c}
+A&B&Y\cr\hline
+0&0&1\cr
+0&1&1\cr
+1&0&1\cr
+1&1&0\cr
+\end{tabular}
+\end{center}
+
+Auf dem Lineal findest du vier NAND-Gatter. Um sie zu benutzen, brauchst du eine Knopfzelle mit \qty{3}{\V} (zum Beispiel CR2032 oder CR2025) und ein paar Büroklammern (blankes Metall, kein Plastik, keine Beschichtung). 
+
+Die Knopfzelle hat die Form eines Topfs mit Deckel, dazwischen ein dünner Rand, der die beiden Teile trennt. Der Topf ist der Pluspol, der Deckel der Minuspol. Lege die Zelle mit dem Minuspol (Deckel) nach unten auf die kreisförmige Kontaktfläche des Lineals und befestige sie mit einer Büroklammer. Die Klammer verbindet den Pluspol (Topf) mit dem Kontakt auf der Rückseite des Lineals. Wenn alles klappt, leuchten die vier LEDs auf. 
+
+\begin{center}
+\begin{tikzpicture}
+\Ruler{0,0}{0}[green][green][green][green]
+\CoinCell{0,0}{0}
+\end{tikzpicture}
+\end{center}
+
+Jede der vier LEDs zeigt den Wert am Ausgang eines Gatters an: Gibt das Gatter eine 1 aus, so leuchtet die LED, gibt es eine 0 aus, leuchtet sie nicht. 
+
+Nun kannst du die Funktion der einzelnen Gatter testen. Um eine 1 an einem Gattereingang zu erzeugen, steckst du eine Büroklammer auf die entsprechende Kontaktfläche. Wenn keine Büroklammer aufgesteckt ist, ergibt dies eine 0 am Eingang. 
+
+In der folgenden Abbildung siehst du alle Möglichkeiten, die Eingänge des ersten Gatters zu setzen. Vergleiche die Ergebnisse mit der Tabelle von oben!
+\begin{center}
+\scalebox{0.6}{\begin{tikzpicture}
+\Ruler{0,0}{0}[green][green][green][green]
+\CoinCell{0,0}{0}
+\end{tikzpicture}}
+\scalebox{0.6}{\begin{tikzpicture}
+\Ruler{0,0}{0}[green][green][green][green]
+\CoinCell{0,0}{0}
+\Paperclip{CLIP-1B}{-90}
+\end{tikzpicture}}
+\scalebox{0.6}{\begin{tikzpicture}
+\Ruler{0,0}{0}[green][green][green][green]
+\CoinCell{0,0}{0}
+\Paperclip{CLIP-1A}{-90}
+\end{tikzpicture}}
+\scalebox{0.6}{\begin{tikzpicture}
+\Ruler{0,0}{0}[white][green][green][green]
+\CoinCell{0,0}{0}
+\Paperclip{CLIP-1A}{-90}
+\Paperclip{CLIP-1B}{-90}
+\end{tikzpicture}}
+\end{center}
+
+Natürlich funktioniert das auch genauso mit den anderen drei Gattern. 
+
+Um mehrere Gatter miteinander zu verbinden, nimmst du weitere Büroklammern und biegst sie zu Drahtbügeln mit verschiedenen Längen, wie in der folgenden Abbildung gezeigt. Damit sie sich nicht gegenseitig berühren und ungewollte Verbindungen herstellen, kannst du den oberen Teil mit einem Stück Klebestreifen isolieren. 
+\begin{center}
+\begin{tikzpicture}
+\path[paperclip]
+	(-0.2,-0.2) -- ++(0.2,0.2) -- ++(-0.2,0.2) -- ++(0,1)
+	coordinate (B1)
+	arc[start angle=120,end angle=60,radius=6]
+	-- ++(0,-1) -- ++(-0.2,-0.2) -- ++(0.2,-0.2);
+\path[paperclip]
+	(6.8,-0.2) -- ++(0.2,0.2) -- ++(-0.2,0.2) -- ++(0,1)
+	coordinate (B2)
+	arc[start angle=120,end angle=60,radius=4]
+	-- ++(0,-1) -- ++(-0.2,-0.2) -- ++(0.2,-0.2);
+\path[draw=white!90!blue,draw opacity=0.5,line cap=butt,line width=5mm]
+	(B1) ++(120:0.2) arc[start angle=120,end angle=60,radius=6.2]
+	(B2) ++(120:0.2) arc[start angle=120,end angle=60,radius=4.2];
+\end{tikzpicture}
+\end{center}
+Diese Drahtbügel kannst du nun in die Löcher an den Ein- und Ausgängen der Gatter einhaken. 
+
+Versuchen wir uns zunächst an einer ganz einfachen Gatterschaltung. Wir verbinden die beiden Eingänge eines NAND-Gatters mit einen Drahtbügel (im Bild blau eingezeichnet). 
+\begin{center}
+\begin{tikzpicture}
+\Ruler{0,0}{0}[green][green][green][green]
+\CoinCell{0,0}{0}
+\path[wire] (1A) -- (1B);
+\PaperclipFull{$(CLIP-1A)+(-2,0)$}{-90}
+\end{tikzpicture}
+\end{center}
+
+Wenn du am Eingang 1A eine 0 anlegst (keine Büroklammer), dann kommt am Ausgang 1Y eine 1 heraus (LED leuchtet). Wenn du eine 1 anlegst (Büroklammer aufgesteckt), dann erhältst du eine 0 (LED leuchtet nicht). Wir haben ein NOT-Gatter gebaut:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd nand port](NAND){}
+	(NAND.in 1) -- ++(-1,0) node[anchor=east]{Eingang}
+	(NAND.in 2) to[short,-*] (NAND.in 1)
+	(NAND.out) -- ++(0.5,0) node[anchor=west]{Ausgang};
+\end{tikzpicture}
+\end{center}
+
+Das Besondere an NAND-Gattern ist, dass man aus ihnen alle anderen Gatter zusammensetzen kann. Zum Beispiel das AND-Gatter:
+
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd nand port](NAND1){}
+	(3,0) node[ieeestd nand port](NAND2){}
+	(NAND1.in 1) node[anchor=east]{Erster Eingang}
+	(NAND1.in 2) node[anchor=east]{Zweiter Eingang}
+	(NAND1.out) to[short,-*] ($(NAND2.in 1)!0.5!(NAND2.in 2)$)
+	(NAND2.in 1) -- (NAND2.in 2)
+	(NAND2.out) node[anchor=west]{Ausgang};
+\end{tikzpicture}
+\end{center}
+
+Auf dem Lineal bauen wir das mit Hilfe zweier Drahtbügel auf: Wir verbinden 1Y mit 2A und 2A mit 2B. 1A und 1B sind die Eingänge, 2Y ist der Ausgang. 
+\begin{center}
+\begin{tikzpicture}
+\Ruler{0,0}{0}[green][white][green][green]
+\CoinCell{0,0}{0}
+\path[wire] (1Y) -- (2A) (2A) -- (2B);
+\PaperclipFull{$(CLIP-1A)+(-2,0)$}{-90}
+\PaperclipFull{$(CLIP-1B)+(-2,0)$}{-90}
+\end{tikzpicture}
+\end{center}
+
+Ein weiteres häufig genutzten Gatter ist das ODER-Gatter beziehungsweise OR-Gatter. Auch dieses Gatter hat zwei Eingänge. Es gibt an seinem Ausgang eine 1 aus, wenn an dem einen ODER dem anderen Eingang (oder an beiden) eine 1 liegt. Nur wenn beide Eingänge 0 sind, wird auch 0 ausgegeben. Das Symbol und die Funktionstabelle für das OR-Gatter sehen so aus:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd or port](OR){}
+	(OR.in 1) node[anchor=east]{A}
+	(OR.in 2) node[anchor=east]{B}
+	(OR.out) node[anchor=west]{Y};
+\end{tikzpicture}\hspace{3cm}
+\begin{tabular}{cc|c}
+A&B&Y\cr\hline
+0&0&0\cr
+0&1&1\cr
+1&0&1\cr
+1&1&1\cr
+\end{tabular}
+\end{center}
+
+Auch das OR-Gatter lässt sich aus NAND-Gattern zusammenbauen:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd nand port](NAND1){}
+	(NAND1.in 1) |- ++(-1,1) node[ieeestd nand port,anchor=out](NAND2){}
+	(NAND1.in 2) |- ++(-1,-1) node[ieeestd nand port,anchor=out](NAND3){}
+	(NAND2.in 1) -- (NAND2.in 2)
+	($(NAND2.in 1)!0.5!(NAND2.in 2)$) to[short,*-] ++ (-1,0) node[anchor=east]{Erster Eingang}
+	(NAND3.in 1) -- (NAND3.in 2)
+	($(NAND3.in 1)!0.5!(NAND3.in 2)$) to[short,*-] ++ (-1,0) node[anchor=east]{Zweiter Eingang}
+	(NAND1.out) -- ++(0.5,0) node[anchor=west]{Ausgang};
+\end{tikzpicture}
+\end{center}
+
+Du benötigst vier Drahtbügel. 2A und 4A fungieren als Eingänge, 3Y ist der Ausgang. 
+\begin{center}
+\begin{tikzpicture}
+\Ruler{0,0}{0}[green][green][white][green]
+\CoinCell{0,0}{0}
+\path[wire] (2A) -- (2B) (4A) -- (4B) (2Y) -- (3A) (4Y) -- (3B);
+\PaperclipFull{$(CLIP-2A)+(-2,0)$}{-90}
+\PaperclipFull{$(CLIP-4A)+(0,-2)$}{0}
+\end{tikzpicture}
+\end{center}
+
+Wenn es ein NAND-Gatter gibt, gibt es natürlich auch ein NOR-Gatter (ein OR-Gatter mit invertiertem Ausgang). Wir erhalten es, wenn wir dem OR-Gatter noch ein NOT-Gatter (ein NAND mit verbunden Eingängen) nachschalten:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd nand port](NAND1){}
+	(NAND1.in 1) |- ++(-1,1) node[ieeestd nand port,anchor=out](NAND2){}
+	(NAND1.in 2) |- ++(-1,-1) node[ieeestd nand port,anchor=out](NAND3){}
+	(NAND2.in 1) -- (NAND2.in 2)
+	($(NAND2.in 1)!0.5!(NAND2.in 2)$) to[short,*-] ++(-1,0) node[anchor=east]{Erster Eingang}
+	(NAND3.in 1) -- (NAND3.in 2)
+	($(NAND3.in 1)!0.5!(NAND3.in 2)$) to[short,*-] ++(-1,0) node[anchor=east]{Zweiter Eingang}
+	(3,0) node[ieeestd nand port](NAND4){}
+	(NAND1.out) to[short,-*] ($(NAND4.in 1)!0.5!(NAND4.in 2)$)
+	(NAND4.in 1) -- (NAND4.in 2)
+	(NAND4.out) -- ++(0.5,0) node[anchor=west]{Ausgang};
+\end{tikzpicture}
+\end{center}
+
+Achte darauf, dass sich die Drahtbügel bei der Überkreuzung nicht berühren. 2A und 4A sind weiterhin die Eingänge, der Ausgang ist jetzt 1Y. 
+\begin{center}
+\begin{tikzpicture}
+\Ruler{0,0}{0}[green][green][white][green]
+\CoinCell{0,0}{0}
+\path[wire] (2A) -- (2B) (4A) -- (4B) (2Y) -- (3A) (4Y) -- (3B) (3Y) -- (1B) (1B) -- (1A);
+\PaperclipFull{$(CLIP-2A)+(-2,0)$}{-90}
+\PaperclipFull{$(CLIP-4A)+(0,-2)$}{0}
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Level 2}
+Alle Gatterschaltungen, die wir bisher gebaut haben, nennt man "`rechnende"' oder vornehmer "`kombinatorische"' Schaltungen. Auch wenn sie sehr komplex werden können, das Prinzip ist immer das gleiche: Eingaben rein, Ausgaben raus. Ändert man die Eingaben, so bekommt man neue Ausgabewerte. 
+
+Dem gegenüber stehen "`speichernde"' oder "`sequenzielle"' Schaltungen. Bei diesen hängt die Ausgabe nicht nur von den momentanen Eingabewerten ab, sondern auch davon, welche Werte zuvor angelegt waren. Dies erreicht man, indem man die Ausgabe als "`Feedback"' wieder in die Schaltung zurückführt. 
+
+Die einfachste sequenzielle Schaltung ist das sogenannte \ctikztextnot{R}-\ctikztextnot{S}-Speicherglied:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,1.5) node[ieeestd nand port](NAND1){}
+	(0,-1.5) node[ieeestd nand port](NAND2){}
+	(NAND1.in 1) -- ++(-0.5,0) node[anchor=east]{Eingang \ctikztextnot{S}}
+	(NAND2.in 2) -- ++(-0.5,0) node[anchor=east]{Eingang \ctikztextnot{R}}
+	(NAND1.out) -- ++(0,-1) -- ++(-1,-1) -| (NAND2.in 1)
+	(NAND2.out) -- ++(0,1) -- ++(-1,1) -| (NAND1.in 2)
+	(NAND1.out) to[short,*-] ++(0.5,0) node[anchor=west]{Ausgang Q}
+	(NAND2.out) to[short,*-] ++(0.5,0) node[anchor=west]{Ausgang \ctikztextnot{Q}};
+\end{tikzpicture}
+\end{center}
+
+Hier ist der Bauplan. Wir starten mit den beiden Eingängen \ctikztextnot{S} und \ctikztextnot{R} auf 1 (Büroklammern aufgesteckt). Falls Q leuchtet, ziehe die Büroklammer von \ctikztextnot{R}=3B kurz ab und stecke sie wieder auf. Die Schaltung sollte jetzt so aussehen:
+\begin{center}
+\begin{tikzpicture}
+\Ruler{0,0}{0}[green][white][green][green]
+\CoinCell{0,0}{0}
+\path[wire] (2Y) -- (3A) (3Y) -- (2B);
+\Paperclip{CLIP-2A}{-90}
+\Paperclip{CLIP-3B}{0}
+\path[text=red]
+	(CLIP-2A) ++(-0.5,0) node{\ctikztextnot{S}}
+	(CLIP-3B) ++(0,-0.5) node{\ctikztextnot{R}}
+	(2Y) ++(0.5,0.5) node{Q}
+	(3Y) ++(0.5,0.5) node{\ctikztextnot{Q}};
+\end{tikzpicture}
+\end{center}
+
+Die beiden NAND-Gatter halten sich gewissermassen gegenseitig fest: Die 0 am Ausgang Q des oberen Gatters wird in einen Eingang des unteren geführt. Dadurch gibt das untere Gatter 1 aus (egal was am anderen Eingang \ctikztextnot{R} liegt). Die 1 am Ausgang \ctikztextnot{Q} des unteren Gatters wiederum hilft dabei den Ausgang Q des oberen Gatters auf 0 zu halten (so lange \ctikztextnot{S}=1 ist). 
+
+Ziehe nun die Büroklammer von \ctikztextnot{S} ab. Die so erzeugte 0 am Eingang des oberen Gatters sorgt dafür, dass am Ausgang eine 1 entsteht. Diese 1 geht zum Eingang des unteren Gatters und bringt (zusammen mit der 1 an \ctikztextnot{R}) seinen Ausgang \ctikztextnot{Q} auf 0. 
+
+Steckst du die Büroklammer bei \ctikztextnot{S} wieder auf, so ändert sich nichts: Die von \ctikztextnot{Q} ausgegebene 0 sort dafür, dass das obere NAND-Gatter weiterhin Q=1 ausgibt. 
+
+Die Schaltung speichert also die Information Q=0 oder Q=1, man nennt dies auch ein "`Bit"'. Mit den Eingängen \ctikztextnot{S} und \ctikztextnot{R} kann das Bit auf 1 gesetzt (S=Set) und auf 0 zurückgesetzt (R=Reset) werden. 
+
+Der Querstrich über R und S soll andeuten, dass die Eingänge invertiert sind: Um \ctikztextnot{R} oder \ctikztextnot{S} zu aktivieren, muss der Eingang auf 0 gelegt (die Büroklammer abgezogen) werden. Wenn dir das nicht gefällt, kannst du die beiden übrigen NAND-Gatter als Invertierer davorschalten. Du erhältst dann ein R-S-Speicherglied (ohne die Querstriche):
+\begin{center}
+\begin{tikzpicture}
+\draw (0,1.5) node[ieeestd nand port](NAND1){}
+	(0,-1.5) node[ieeestd nand port](NAND2){}
+	(NAND1.in 1) -- ++(-0.5,0) node[ieeestd nand port,anchor=out](NAND3){}
+	(NAND3.in 1) -- (NAND3.in 2)
+	($(NAND3.in 1)!0.5!(NAND3.in 2)$) to[short,*-] ++(-0.5,0)
+	node[anchor=east]{Eingang S}
+	(NAND2.in 2) -- ++(-0.5,0) node[ieeestd nand port,anchor=out](NAND4){}
+	(NAND4.in 1) -- (NAND4.in 2)
+	($(NAND4.in 1)!0.5!(NAND4.in 2)$) to[short,*-] ++(-0.5,0)
+	node[anchor=east]{Eingang R}
+	(NAND1.out) -- ++(0,-1) -- ++(-1,-1) -| (NAND2.in 1)
+	(NAND2.out) -- ++(0,1) -- ++(-1,1) -| (NAND1.in 2)
+	(NAND1.out) to[short,*-] ++(0.5,0) node[anchor=west]{Ausgang Q}
+	(NAND2.out) to[short,*-] ++(0.5,0) node[anchor=west]{Ausgang \ctikztextnot{Q}};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\Ruler{0,0}{0}[green][white][green][green]
+\CoinCell{0,0}{0}
+\path[wire] (2Y) -- (3A) (3Y) -- (2B) (1A) -- (1B) (1Y) -- (2A) (4A) -- (4B) (4Y) -- (3B);
+\PaperclipFull{$(CLIP-1A)+(-2,0)$}{-90}
+\PaperclipFull{$(CLIP-4B)+(0,-2)$}{0}
+\path[text=red]
+	(CLIP-1A) ++(0.5,0) node{S}
+	(CLIP-4B) ++(0,0.5) node{R}
+	(2Y) ++(0.5,0.5) node{Q}
+	(3Y) ++(0.5,0.5) node{\ctikztextnot{Q}};
+\end{tikzpicture}
+\end{center}
+
+In einem Computer möchte man nicht unbedingt in jedem Taktschritt einen neuen Wert speichern. Manchmal sollen gespeicherte Werte über längere Zeit hinweg unverändert im Speicher bleiben. Zu diesem Zweck bauen wir das R-S-Speicherglied in ein sogenanntes R-S-Latch um. 
+
+Ein R-S-Latch hat neben den Set- und Reset-Eingängen zusätzlichen einen Aktivierungseingang, häufig als E (Enable) bezeichnet. Neue Daten von R und S werden nur dann gespeichert, wenn E=1 ist. Ist E=0, so werden S und R ignoriert und der gespeicherte Wert beibehalten. 
+\begin{center}
+\begin{tikzpicture}
+\draw (0,1.5) node[ieeestd nand port](NAND1){}
+	(0,-1.5) node[ieeestd nand port](NAND2){}
+	(NAND1.in 1) -- ++(-0.5,0) node[ieeestd nand port,anchor=out](NAND3){}
+	(NAND3.in 1) -- ++(-0.5,0) node[anchor=east]{Eingang S}
+	(NAND2.in 2) -- ++(-0.5,0) node[ieeestd nand port,anchor=out](NAND4){}
+	(NAND4.in 2) -- ++(-0.5,0) node[anchor=east]{Eingang R}
+	(NAND3.in 2) -- (NAND4.in 1)
+	($(NAND3.in 2)!0.5!(NAND4.in 1)$) to[short,*-] ++(-0.5,0) node[anchor=east]{Eingang E}
+	(NAND1.out) -- ++(0,-1) -- ++(-1,-1) -| (NAND2.in 1)
+	(NAND2.out) -- ++(0,1) -- ++(-1,1) -| (NAND1.in 2)
+	(NAND1.out) to[short,*-] ++(0.5,0) node[anchor=west]{Ausgang Q}
+	(NAND2.out) to[short,*-] ++(0.5,0) node[anchor=west]{Ausgang \ctikztextnot{Q}};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\Ruler{0,0}{0}[green][white][green][green]
+\CoinCell{0,0}{0}
+\path[wire] (2Y) -- (3A) (3Y) -- (2B) (1Y) -- (2A) (4Y) -- (3B) (1B) to[bend left=45] (4A);
+\PaperclipFull{$(CLIP-1A)+(-2,0)$}{-90}
+\PaperclipFull{$(CLIP-1B)+(-2,0)$}{-90}
+\PaperclipFull{$(CLIP-4B)+(0,-2)$}{0}
+\path[text=red]
+	(CLIP-1A) ++(0.5,0) node{S}
+	(CLIP-1B) ++(0.5,0) node{E}
+	(CLIP-4B) ++(0,0.5) node{R}
+	(2Y) ++(0.5,0.5) node{Q}
+	(3Y) ++(0.5,0.5) node{\ctikztextnot{Q}};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Level 3}
+Gehen wir noch einmal zurück zu den kombinatorischen (rechnenden) Schaltungen. Es scheint dir vielleicht übertrieben, logische Operationen wie NOT, AND, OR etc. als "`rechnen"' zu bezeichnen. Schließlich verwenden wir das Wort "`rechnen"' normalerweise für das Arbeiten mit richtigen Zahlen, nicht nur 0 und 1. 
+
+"`Rechnen mit richtigen Zahlen"' oder kurz "`Arithmetik"' lässt sich aber aus Logikoperationen zusammensetzen. Zunächst brauchen wir eine Möglichkeit, Zahlen mit Hilfe von 0- und 1-Bits darzustellen. Dazu verwendet man das Binärsystem. 
+
+Im Binärsystem werden Zahlen als Sequenz von Ziffern dargestellt. Im Gegensatz zum Dezimalsystem sind bei den Ziffern aber nur 0 und 1 erlaubt. Entsprechend ist der Wert der Stellen nicht 1, 10, 100,\ldots, sondern 1,2,4,\ldots. So steht beispielsweise die Binärzahl $(1101)_2$ für $13$, denn
+\[
+	\textcolor{blue}{1}\cdot 8+\textcolor{blue}{1}\cdot 4+\textcolor{blue}{0}\cdot 2+\textcolor{blue}{1}\cdot 1=13
+\]
+Eine Schaltung, die mit Binärzahlen wie $(1101)_2$ rechnen soll, benötigt also (mindestens) vier Eingänge, an die wir dann die Ziffern 1, 1, 0 und 1 anlegen. 
+
+Schauen wir uns die einfachste denkbare Rechenoperation an: das Erhöhen einer Zahl um eins. Gesucht ist also eine Schaltung aus Gattern, die zum Beispiel aus einer $13=(1011)_2$ eine $14=(1110)_2$ macht:
+\begin{center}
+\begin{tikzpicture}
+\tikzset{ha4/.style={muxdemux,muxdemux def={Lh=4,Rh=4,w=2,NL=4,NR=4,NT=0,NB=0}},muxdemux label={L1=A0,L2=A1,L3=A2,L4=A3,R1=Y0,R2=Y1,R3=Y2,R4=Y3},rotated numbers}
+\draw (0,0) node[ha4,rotate=-90](HA){}
+	(HA.lpin 1) node[anchor=south](A0){1}
+	(HA.lpin 2) node[anchor=south](A1){0}
+	(HA.lpin 3) node[anchor=south](A2){1}
+	(HA.lpin 4) node[anchor=south](A3){1}
+	(HA.rpin 1) node[anchor=north](Y0){0}
+	(HA.rpin 2) node[anchor=north](Y1){1}
+	(HA.rpin 3) node[anchor=north](Y2){1}
+	(HA.rpin 4) node[anchor=north](Y3){1}
+	(A3) ++(-0.5,0) node[anchor=east]{Eingabe:}
+	(Y3) ++(-0.5,0) node[anchor=east]{Ausgabe:};
+\end{tikzpicture}
+\end{center}
+
+Wie baut man eine solche Schaltung? Wir lassen uns von der schriftlichen Addition aus der Grundschule anleiten:
+\begin{center}
+\begin{tikzpicture}
+\draw
+	(4,2) node(A0){1}
+	(3,2) node(A1){0}
+	(2,2) node(A2){1}
+	(1,2) node(A3){1}
+	(4,1) node(B0){1}
+	(3,1) node(B1){\tiny 1}
+	(2,1) node(B2){\tiny 0}
+	(1,1) node(B3){\tiny 0}
+	(0,1) node(P){+}
+	(-0.5,0.5) -- (4.5,0.5)
+	(4,0) node(Y0){0}
+	(3,0) node(Y1){1}
+	(2,0) node(Y2){1}
+	(1,0) node(Y3){1};
+\end{tikzpicture}
+\end{center}
+Beim Rechnen müssen wir darauf achten, im Binärsystem zu bleiben. In der rechten Spalte ergibt $1+1=2$, aber $2$ als Binärzahl geschrieben ist $(10)_2$, daher Summe $0$, Übertrag $1$. Dann geht es weiter mit $0+1=1$, also Summe $1$, Übertrag $0$ und so weiter. 
+
+Die Summe und den Übertrag in jeder Spalte wollen wir mit einem Gatter berechnen. Die Funktionstabellen sehen so aus:
+\begin{center}
+\begin{tabular}{cc|c}
+A&B&Summe S\cr\hline
+0&0&0\cr
+0&1&1\cr
+1&0&1\cr
+1&1&0\cr
+\end{tabular}\hspace{2cm}
+\begin{tabular}{cc|c}
+A&B&Übertrag C\cr\hline
+0&0&0\cr
+0&1&0\cr
+1&0&0\cr
+1&1&1\cr
+\end{tabular}
+\end{center}
+
+Das Gatter für den Übertrag kennen wir bereits, nämlich das AND-Gatter. 
+
+Das Gatter für die Summe haben wir bisher noch nicht gesehen. Es handelt sich hier um das sogenannte "`Exklusive Oder"', kurz XOR-Gatter. Es unterscheidet sich vom OR-Gatter dadurch, dass es eine 0 ausgibt, wenn beide Eingänge 1 sind. Man könnte es auch das ENTWEDER-ODER-ABER-NICHT-BEIDES-Gatter nennen. Das Symbol für das XOR-Gatter sieht so aus:
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd xor port]{};
+\end{tikzpicture}
+\end{center}
+
+Auch das XOR-Gatter lässt sich aus NAND-Gattern zusammenstellen: Hier ist der Schaltplan und die Bauanleitung. Der Ausgang ist bei 4Y. 
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[ieeestd nand port](NAND1){}
+	(3,1) node[ieeestd nand port](NAND2){}
+	(3,-1) node[ieeestd nand port](NAND3){}
+	(6,0) node[ieeestd nand port](NAND4){}
+	(NAND1.in 1) to[short,*-] ++(-1,0) node[anchor=east]{Erster Eingang}
+	(NAND1.in 2) to[short,*-] ++(-1,0) node[anchor=east]{Zweiter Eingang}
+	(NAND1.in 1) |- (NAND2.in 1) (NAND1.in 2) |- (NAND3.in 2)
+	(NAND1.out) to[short,-*] ($(NAND2.in 2)!0.5!(NAND3.in 1)$)
+	(NAND2.in 2) -- (NAND3.in 1)
+	(NAND2.out) -| (NAND4.in 1) (NAND3.out) -| (NAND4.in 2)
+	(NAND4.out) -- ++(0.5,0) node[anchor=west]{Ausgang};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\Ruler{0,0}{0}[green][green][white][green]
+\CoinCell{0,0}{0}
+\path[wire] (2A) -- (1B) (2B) -- (3A) (2Y) -- (1A) (2Y) to[bend right] (3B) (1Y) -- (4B) (3Y) -- (4A);
+\PaperclipFull{$(CLIP-2A)+(-2,0)$}{-90}
+\PaperclipFull{$(CLIP-2B)+(-2,0)$}{-90}
+\end{tikzpicture}
+\end{center}
+
+Zurück zur Additionsschaltung. Wir verwenden für jede Stelle ein XOR-Gatter zum Berechnen der Summe und ein AND-Gatter zum Berechnen des Übertrags. Eingezeichnet in das Additionsschema ergibt sich Folgendes:
+\begin{center}
+\begin{tikzpicture}
+\draw
+	(8,4) node(A0){1}
+	(6,4) node(A1){0}
+	(4,4) node(A2){1}
+	(2,4) node(A3){1}
+	(8,2) node(B0){1}
+	(6,2) node(B1){\tiny 1}
+	(4,2) node(B2){\tiny 0}
+	(2,2) node(B3){\tiny 0}
+	(0,2) node(P){+}
+	(-1,1) -- (9,1)
+	(8,0) node(Y0){0}
+	(6,0) node(Y1){1}
+	(4,0) node(Y2){1}
+	(2,0) node(Y3){1};
+\draw[blue]
+	(7.5,1) node[ieeestd xor port,scale=0.4,rotate=-90](XOR0){}
+	(XOR0.in 2) |- (A0.west) (XOR0.in 1) |- (B0.west) (XOR0.out) |- (Y0.west)
+	(5.5,1) node[ieeestd xor port,scale=0.4,rotate=-90](XOR1){}
+	(XOR1.in 2) |- (A1.west) (XOR1.in 1) |- (B1.west) (XOR1.out) |- (Y1.west)
+	(3.5,1) node[ieeestd xor port,scale=0.4,rotate=-90](XOR2){}
+	(XOR2.in 2) |- (A2.west) (XOR2.in 1) |- (B2.west) (XOR2.out) |- (Y2.west)
+	(1.5,1) node[ieeestd xor port,scale=0.4,rotate=-90](XOR3){}
+	(XOR3.in 2) |- (A3.west) (XOR3.in 1) |- (B3.west) (XOR3.out) |- (Y3.west)
+	(6.6,2) node[ieeestd and port,scale=0.4,rotate=180](AND0){}
+	(AND0.in 1) -- (AND0.in 1 -| XOR0.in 1) node[circ,scale=0.5]{}
+	(AND0.in 2) -- (AND0.in 2 -| XOR0.in 2) node[circ,scale=0.5]{}
+	(4.6,2) node[ieeestd and port,scale=0.4,rotate=180](AND1){}
+	(AND1.in 1) -- (AND1.in 1 -| XOR1.in 1) node[circ,scale=0.5]{}
+	(AND1.in 2) -- (AND1.in 2 -| XOR1.in 2) node[circ,scale=0.5]{}
+	(2.6,2) node[ieeestd and port,scale=0.4,rotate=180](AND2){}
+	(AND2.in 1) -- (AND2.in 1 -| XOR2.in 1) node[circ,scale=0.5]{}
+	(AND2.in 2) -- (AND2.in 2 -| XOR2.in 2) node[circ,scale=0.5]{};
+\end{tikzpicture}
+\end{center}
+
+Man nennt diese Schaltung einen "`Halbaddierer"'. Möchte man eine Zahl nicht nur um eins erhöhen, sondern zwei beliebige Zahlen zusammenaddieren, dann benötigt man einen sogenannten "`Volladdierer"'. Dieser kann pro Spalte drei Eingabeziffern addieren: jeweils eine aus den beiden Summanden sowie den Übertrag. 
+
+Kannst du einen Volladdierer konstruieren? Tipp: Stelle zuerst die Funktionstabellen für Summe und Übertrag auf. Da es sich um Schaltungen mit drei Eingängen handelt, wirst du jeweils mehrere Gatter benötigen. 
+
+%------------------------------------------------------------------------------
+\newpage
+\section[Kegelschnitte (Geometrie und Algebra)]{Kegelschnitte\\ {\large(Geometrie und Algebra)}}\label{sec:quadrics}
+\tikzsetfigurename{CH4-}
+\subsection*{Level 1}
+Kannst du die drei folgenden Figuren identifizieren?
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}[shift={(0,0)}]
+	\draw[line width=0.1mm] (0,1.5) circle[radius=2];
+\end{scope}
+\begin{scope}[shift={(3,0)},scale=0.6]
+	\begin{axis}[hide axis,xmin=-2,xmax=2,ymin=0,ymax=4]
+		\addplot[smooth,samples=10,domain=-2:2] {x*x};
+	\end{axis}
+\end{scope}
+\begin{scope}[shift={(8,0)},scale=0.6]
+	\begin{axis}[hide axis,xmin=0,xmax=5,ymin=0,ymax=5]
+		\addplot[smooth,samples=100,domain=0.2:5] {1/x};
+	\end{axis}
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+Den Kreis hast du natürlich erkannt und die Parabel wahrscheinlich auch. Bei der dritten Figur handelt es sich um eine Hyperbel, also den Graph der Funktion $f(x)=\frac{1}{x}$. Genau genommen, ist dies nur der rechte Teil dieses Graphs ($x>0$). 
+
+Du kannst die Seiten deines Lineals als Schablone für die Parabel- und Hyperbel-Kurve verwenden:
+\begin{center}
+\begin{tikzpicture}
+\Ruler{0,0}{0}
+\HyperbolaOutline{0,0}{0}[blue]
+\ParabolaOutline{0,0}{0}[red]
+\end{tikzpicture}
+\end{center}
+
+Der Kreis, die Parabel und die Hyperbel haben eine Gemeinsamkeit, die nicht sofort ins Auge fällt: Es handelt sich bei allen dreien um Kegelschnitte, also Schnittmengen eines Kegels mit einer Ebene. 
+
+Wenn wir in diesem Kapitel von Kegeln reden, meinen wir die Oberfläche eines (unendlich großen) Kegels ohne Boden:
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12cm,unit vector ratio={1 1 1},hide axis,xmin=-2.2,xmax=2.2,ymin=-2.2,ymax=2.2,zmin=-2.2,zmax=0]
+	% Lower half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{-x});
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Man kann diesen Kegel (auf dem Kopf stehend) als Lösungsmenge einer Gleichung darstellen:
+\begin{center}
+$z=\sqrt{x^2+y^2}$
+\hspace{1.5cm}
+\begin{tikzpicture}[baseline={(0,2)}]
+\begin{axis}[width=9cm,xlabel=x,ylabel=y,zlabel=z,unit vector ratio={1 1 1},xmin=-2.2,xmax=2.2,ymin=-2.2,ymax=2.2,zmin=0,zmax=2.2]
+	% Upper half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{x});
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Um die Wurzel los zu werden, ist es praktisch, die Gleichung zu quadrieren. Dadurch kommen Lösungspunkte mit negativen $z$-Koordinaten hinzu und es entsteht ein Doppelkegel:
+\begin{center}
+$z^2=x^2+y^2$
+\hspace{1.5cm}
+\begin{tikzpicture}[baseline={(0,3.5)}]
+\begin{axis}[width=15cm,xlabel=x,ylabel=y,zlabel=z,unit vector ratio={1 1 1},xmin=-2.2,xmax=2.2,ymin=-2.2,ymax=2.2,zmin=-2.2,zmax=2.2]
+	% Upper half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{x});
+	% Lower half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{-x});
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Nun schauen wir uns an, auf welche Arten man diesen Kegel mit einer Ebene schneiden kann. 
+
+Als erstes wählen wir die Ebene $z=1$. Die Schnittmenge ist ein Kreis:
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=19cm,xlabel=x,ylabel=y,zlabel=z,unit vector ratio={1 1 1},xmin=-2.2,xmax=2.2,ymin=-2.2,ymax=2.2,zmin=-2.2,zmax=2.2]
+	% Upper half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{x});
+	% Lower half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{-x});
+	% Plane
+	\addplot3[surf,shader=flat,fill opacity=0.5,green!50!black,domain=-2:2,y domain=-2:2,samples=10,samples y=10,z buffer=sort] ({x},{y},{1});
+	% Circle
+	\addplot3[red,thick,domain=0:2*pi,samples=100] ({cos(deg(x))},{sin(deg(x))},{1});
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Mit der Ebene $y=1$ ergibt sich eine Hyperbel:
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=19cm,xlabel=x,ylabel=y,zlabel=z,unit vector ratio={1 1 1},xmin=-2.2,xmax=2.2,ymin=-2.2,ymax=2.2,zmin=-2.2,zmax=2.2]
+	% Upper half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{x});
+	% Lower half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{-x});
+	% Plane
+	\addplot3[surf,shader=flat,fill opacity=0.5,green!50!black,domain=-2:2,y domain=-2:2,samples=10,samples y=10,z buffer=sort] ({x},{1},{y});
+	% Hyperbola
+	\addplot3[red,thick,domain=-1.732:1.732,samples=100,samples y=0] ({x},{1},{sqrt(1+x*x)});
+	\addplot3[red,thick,domain=-1.732:1.732,samples=100,samples y=0] ({x},{1},{-sqrt(1+x*x)});
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Die Parabel bekommen wir beim Schnitt mit der schiefen Ebene $z=y+1$:
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=19cm,xlabel=x,ylabel=y,zlabel=z,unit vector ratio={1 1 1},xmin=-2.2,xmax=2.2,ymin=-2.2,ymax=2.2,zmin=-2.2,zmax=2.2]
+	% Upper half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{x});
+	% Lower half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{-x});
+	% Plane
+	\addplot3[surf,shader=flat,fill opacity=0.5,green!50!black,domain=-2:2,y domain=-2:1,samples=10,samples y=10,z buffer=sort] ({x},{y},{y+1});
+	% Parabola
+	\addplot3[red,thick,domain=-1.732:1.732,samples=100,samples y=0] ({x},{0.5*x*x-0.5},{0.5*x*x+0.5});
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+
+
+\end{document}

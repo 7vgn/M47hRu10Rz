@@ -1,0 +1,958 @@
+% This package provides commands for drawing pictures of the ruler using TikZ
+
+\ProvidesPackage{M47hRu10Rz}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{circuitikz}
+
+%==============================================================================
+% Styles
+
+\tikzset{point/.style={circle,fill=black,inner sep=0.4mm}}
+\tikzset{pcb/.style={draw=black, fill={rgb,255:red,0;green,140;blue,74}}}
+\tikzset{silkscreen/.style={draw=black, text=black, line width=0.2mm}}
+\tikzset{paperclip/.style={line width=1.0mm, line cap=butt, line join=round, draw=black!60!white, rounded corners=0.5mm}}
+\tikzset{wire/.style={line width=1.0mm, line cap=round, line join=round, draw=blue!60!white, rounded corners=0.5mm}}
+
+%==============================================================================
+% Macros
+
+%------------------------------------------------------------------------------
+% Electronic components
+
+% SOT-23-3 footprint and package
+% \SotTwentyThree{center position}{angle of rotation}
+\NewDocumentCommand{\SotTwentyThree}{m m}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		% Footprint
+		\foreach \x/\y in {-0.095/-0.15,0.095/-0.15,0/0.15}
+		{
+			% Pads are 0.8mmx1.9mm with rounded corners (r=0.2mm)
+			\path[fill=yellow!80!black] (\x,\y)
+				++(-0.04,-0.065) -- ++(0,0.15)
+				arc[start angle=180, end angle=90, radius=0.02] -- ++(0.04,0)
+				arc[start angle=90, end angle=0, radius=0.02] -- ++(0,-0.15)
+				arc[start angle=0, end angle=-90, radius=0.02] -- ++(-0.04,0)
+				arc[start angle=-90, end angle=-180, radius=0.02] -- cycle;
+		}
+		% Leads
+		\path[fill=black!50!white]
+			(-0.02,0.065) rectangle ++(0.04,0.0535)
+			(-0.115,-0.065) rectangle ++(0.04,-0.0535)
+			(0.075,-0.065) rectangle ++(0.04,-0.0535);
+		% Housing
+		\path[fill=black] (-0.145,-0.065) rectangle ++(0.29,0.13);
+	\end{scope}
+}
+
+% Footprint SMD 1206
+% \FootprintTwelveOhSix
+\NewDocumentCommand{\FootprintTwelveOhSix}{}{%
+	% Pad positions are +/-1.55mm
+	\foreach \x/\y in {-0.155/0,0.155/0}
+	{
+		% Pads are 1.3mmx1.75mm with rounded corners (r=0.25mm)
+		\path[fill=yellow!80!black] (\x,\y)
+			++(-0.065,0.0625)
+			arc[start angle=180, end angle=90, radius=0.025] -- ++(0.08,0)
+			arc[start angle=90, end angle=0, radius=0.025] -- ++(0,-0.125)
+			arc[start angle=0, end angle=-90, radius=0.025] -- ++(-0.08,0)
+			arc[start angle=-90, end angle=-180, radius=0.025] -- cycle;
+	}
+}
+
+% Ceramic capacitor 1206
+% \CerCapTwelveOhSix{center position}{angle of rotation}
+\NewDocumentCommand{\CerCapTwelveOhSix}{m m}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\FootprintTwelveOhSix
+		% Housing
+		% The whole capacitor is 3,2mmx1.6mm
+		% The contacts on each side are 0.5mm thick
+		\path[fill=black!50!white]
+			(-0.16,-0.08) rectangle ++(0.05,0.16)
+			(0.16,-0.08) rectangle ++(-0.05,0.16);
+		\path[fill=orange!70!black]
+			(-0.11,-0.08) rectangle ++(0.22,0.16);
+	\end{scope}
+}
+
+% IC in SSOP-14 package
+% \IcSsopFourteen{center position}{angle of rotation}
+\NewDocumentCommand{\IcSsopFourteen}{m m}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		% Pads and leads
+		\foreach \x in {-1,1} {%
+			\foreach \y in {0,...,6} {%
+				% Pad
+				\path[fill=yellow!80!black,rounded corners=0.01cm] (0.28625*\x,0.195-0.065*\y)
+					++(-0.07375,-0.02) rectangle ++(0.1475,0.04);
+				% Lead
+				\path[fill=black!50!white] (0.22*\x,0.195-0.065*\y)
+					++(0,0.015) rectangle ++(0.085*\x,-0.03);
+			}
+		}
+		% Package body
+		\path[fill=black] (-0.22,0.25) rectangle (0.22,-0.25);
+	\end{scope}
+}
+
+% Resistor array 4x0603
+% \ResistorArrayQuadOhSixOhThree{center position}{angle of rotation}[label]
+\NewDocumentCommand{\ResistorArrayQuadOhSixOhThree}{m m o}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		% Pads
+		\path[fill=yellow!80!black]
+			(-0.09,0.12) ++(-0.04,0.025) rectangle ++(0.08,-0.05)
+			(-0.09,0.04) ++(-0.04,0.02) rectangle ++(0.08,-0.04)
+			(-0.09,-0.04) ++(-0.04,0.02) rectangle ++(0.08,-0.04)
+			(-0.09,-0.12) ++(-0.04,0.025) rectangle ++(0.08,-0.05)
+			(0.09,0.12) ++(-0.04,0.025) rectangle ++(0.08,-0.05)
+			(0.09,0.04) ++(-0.04,0.02) rectangle ++(0.08,-0.04)
+			(0.09,-0.04) ++(-0.04,0.02) rectangle ++(0.08,-0.04)
+			(0.09,-0.12) ++(-0.04,0.025) rectangle ++(0.08,-0.05);
+		% Leads
+		\path[fill=black!50!white]
+			(0,0.12) ++(-0.08,0.0325) rectangle ++(0.16,-0.065)
+			(0,0.04) ++(-0.08,0.025) rectangle ++(0.16,-0.05)
+			(0,-0.04) ++(-0.08,0.025) rectangle ++(0.16,-0.05)
+			(0,-0.12) ++(-0.08,0.0325) rectangle ++(0.16,-0.065);
+		% Package body
+		\path[fill=black] (-0.05,0.16) rectangle (0.05,-0.16);
+		% Label
+		\IfValueT{#3}{%
+			\path (0,0) node[rotate=90,scale=0.2,text=white]{#3};
+		}
+	\end{scope}
+}
+
+% Solder jumper
+% \SolderJumper{center position}{angle of rotation}
+\NewDocumentCommand{\SolderJumper}{m m}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[fill=yellow!80!black]
+			(-0.015,0.075) -- ++(-0.05,0)
+			arc[start angle=90,end angle=180,radius=0.05] -- ++(0,-0.05)
+			arc[start angle=-180,end angle=-90,radius=0.05] -- ++(0.05,0) -- cycle;
+		\path[fill=yellow!80!black]
+			(0.015,0.075) -- ++(0.05,0)
+			arc[start angle=90,end angle=0,radius=0.05] -- ++(0,-0.05)
+			arc[start angle=0,end angle=-90,radius=0.05] -- ++(-0.05,0) -- cycle;
+		\path[draw=black,rounded corners=0.07cm]
+			(-0.14,0.1) rectangle (0.14,-0.1);
+	\end{scope}
+}
+
+% LED 1206
+% \LedTwelveOhSix{center position}{angle of rotation}{color}
+\NewDocumentCommand{\LedTwelveOhSix}{m m O{white}}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\FootprintTwelveOhSix
+		% The whole LED is 3,2mmx1.6mm
+		% The contacts on each side are 0.6mm thick with a half circle of diameter 0.7mm cut out
+		\path[fill=black!50!white]
+			(-0.16,-0.08) -- ++(0,0.045)
+			arc[start angle=-90, end angle=90, radius=0.035]
+			-- ++(0,0.045) -- ++(0.06,0) -- ++(0,-0.16) -- cycle
+			(0.16,-0.08) -- ++(0,0.045)
+			arc[start angle=-90, end angle=-270, radius=0.035]
+			-- ++(0,0.045) -- ++(-0.06,0) -- ++(0,-0.16) -- cycle;
+		% Body
+		\path[fill=white!75!brown]
+			(-0.1,-0.08) rectangle (0.1,0.08);
+		% Light
+		\path[fill=#3]
+			(-0.07,-0.05) rectangle (0.07,0.05);
+		% Green dot marks cathode
+		\path[fill=green!75!black] (0.085,0.065) circle (0.01);
+	\end{scope}
+}
+
+% NAND gate illustration on silkscreen
+% \NandGate{center position}{angle of rotation}
+\NewDocumentCommand{\NandGate}{m m}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[draw=black]
+			(-0.254,0.2223) -- ++(0.254,0)
+			arc[start angle=90,end angle=-90,radius=0.2223]
+			-- ++(-0.254,0) -- cycle
+			(-0.254,0.127) -- ++(-0.1905,0) -- ++(-0.0953,0.0953)
+			(-0.254,-0.127) -- ++(-0.1905,0) -- ++(-0.0953,-0.0953)
+			(0.2857,0) circle[radius=0.0635]
+			(0.3493,0) -- ++(0.127,0)
+			(0.9207,0) -- ++(0.127,0);
+	\end{scope}
+}
+
+% Paperclip (only the visible top part)
+% \Paperclip{edge position}{angle of rotation}
+\NewDocumentCommand{\Paperclip}{m m}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[paperclip] (-0.15,0) -- ++(0,-0.1) -- ++(0.45,0) -- ++(0,1.4) -- ++(-0.3,0.3) -- ++(-0.3,-0.3) -- ++(0,-1);
+	\end{scope}
+}
+
+% Paperclip (complete)
+% \PaperclipFull{edge position}{angle of rotation}
+\NewDocumentCommand{\PaperclipFull}{m m}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[paperclip] (0.15,0.2) -- ++(0,0.7) -- ++(-0.15,0.15) -- ++(-0.15,-0.15) -- ++(0,-1) -- ++(0.45,0) -- ++(0,1.4) -- ++(-0.3,0.3) -- ++(-0.3,-0.3) -- ++(0,-1);
+	\end{scope}
+}
+
+% Coin cell (and paperclip holding it)
+% \CoinCell{Position of upper left corner of ruler}{angle of rotation}
+\NewDocumentCommand{\CoinCell}{m m}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\begin{scope}[transform shape, shift={(1.73,-8.27)}, rotate=-45]
+			\path[fill=black!30!white] (0,0) circle[radius=1];
+			\path[text=black!10!white]
+				(0,0.6) node[scale=1.4]{+}
+				(0,0.2) node[scale=0.7]{CR 2032}
+				(0,-0.2) node[scale=0.7]{Lithium}
+				(0,-0.6) node[scale=0.7]{3V};
+		\end{scope}
+		\Paperclip{CLIP-BATT}{-45}
+	\end{scope}
+}
+
+%------------------------------------------------------------------------------
+% Ruler
+
+% Draw the ruler
+% \Ruler{Position of upper left corner}{angle of rotation}[LED 1Y color]...[LED 4Y color]
+\NewDocumentCommand{\Ruler}{m m O{white} O{white} O{white} O{white}}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		% Create named coordinates
+		\path
+			(9.3662,-3.3337) coordinate (KITE-HEAD)
+			(KITE-HEAD) ++(180:2.618) coordinate (KITE-TAIL)
+			(KITE-HEAD) ++(108:1.618) coordinate (KITE-LEFT)
+			(KITE-HEAD) ++(-108:1.618) coordinate (KITE-RIGHT)
+			(KITE-HEAD) ++(180:1) coordinate (KITE-CENTER);
+		\path
+			(9.103,-5.7002) coordinate (DART-HEAD)
+			(DART-HEAD) ++(180:1.618) coordinate (DART-TAIL)
+			(DART-HEAD) ++(144:2.618) coordinate (DART-LEFT)
+			(DART-HEAD) ++(-144:2.618) coordinate (DART-RIGHT)
+			(DART-HEAD) ++(180:1) coordinate (DART-CENTER);
+		\path
+			(0,-2.3177) coordinate (CLIP-1A)
+			(0,-3.3972) coordinate (CLIP-1B)
+			(0,-4.4767) coordinate (CLIP-2A)
+			(0.3025,-5.5562) coordinate (CLIP-2B)
+			(3.3655,-9.608) coordinate (CLIP-3A)
+			(4.445,-9.7006) coordinate (CLIP-3B)
+			(5.5245,-10) coordinate (CLIP-4A)
+			(6.604,-10) coordinate (CLIP-4B)
+			(1.025,-8.975) coordinate (CLIP-BATT);
+		\path
+			(2.2,-2.31775) coordinate(1A)
+			(2.2,-3.39725) coordinate(1B)
+			(3.556,-2.8575) coordinate(1Y)
+			(2.2,-4.47675) coordinate(2A)
+			(2.2,-5.55625) coordinate(2B)
+			(3.556,-5.0165) coordinate(2Y)
+			(3.3655,-7.80125) coordinate(3A)
+			(4.445,-7.80125) coordinate(3B)
+			(3.90525,-6.44525) coordinate(3Y)
+			(5.5245,-7.80125) coordinate(4A)
+			(6.604,-7.80125) coordinate(4B)
+			(6.06425,-6.44525) coordinate(4Y);
+		
+		% Define PCB outline
+		\path[save path=\pcboutline]
+			% PCB outline
+			(0,0) -- (0,-4.925) -- (0.2,-4.925)
+			arc[start angle=90,end angle=0,radius=0.075]
+			% Hyperbola
+			% The centerline of the hyperbola is at C(x)=(0,-10)+(x,1/x) where x∊[0.2,5].
+			% The right-pointing normal vector at C(x) is N(x)=(1,x²), its length is
+			% l(x)=sqrt(x⁴+1).
+			% Thus the hull point is at H(x)=C(x)+0.075/l(x)*N(x).
+			% Instead of x∊[0.2,5], we use the integer \x∊{4,…,100}, substituting x=\x/20. 
+			foreach \x in {4,...,100} {-- ($(0,-10)+(\x/20,20/\x)+0.075/sqrt(\x/20*\x/20*\x/20*\x/20+1)*(1,\x*\x/400)$)}
+			arc[start angle=90,end angle=0,radius=0.075]
+			-- (5.075,-10) -- (7.425,-10)
+			arc[start angle=180,end angle=90,radius=0.075]
+			% Parabola
+			% The centerline of the parabola is at C(x)=(7.5,-10)+(x,x²) where x∊[0,2.5].
+			% The left-pointing normal vector at C(x) is N(x)=(-1,1/2x), its length is
+			% l(x)=sqrt(4x²+1)/2x.
+			% Thus the hull point is at H(x)=C(x)+0.075/l(x)*N(x).
+			% Instead of x∊[0,2.5], we use the integer \x∊{1,…,50}, substituting x=\x/20. 
+			foreach \x in {1,...,50} {-- ($(7.5,-10)+(\x/20,\x*\x/400)+0.075*2*\x/20/sqrt(\x*\x/100+1)*(-1,10/\x)$)}
+			arc[start angle=180,end angle=90,radius=0.075]
+			-- (10,-3.675) -- (10,0) -- cycle
+			
+			% Holes for special numbers
+			% 0
+			(0.425,-1.3) arc[start angle=180,end angle=0,radius=0.075] -- ++(0,-0.2)
+			arc[start angle=0,end angle=-180,radius=0.075] -- cycle
+			% π/2
+			(1.9958,-1.3) arc[start angle=180,end angle=0,radius=0.075] -- ++(0,-0.2)
+			arc[start angle=0,end angle=-180,radius=0.075] -- cycle
+			% e
+			(3.1433,-1.3) arc[start angle=180,end angle=0,radius=0.075] -- ++(0,-0.2)
+			arc[start angle=0,end angle=-180,radius=0.075] -- cycle
+			% π
+			(3.5666,-1.3) arc[start angle=180,end angle=0,radius=0.075] -- ++(0,-0.2)
+			arc[start angle=0,end angle=-180,radius=0.075] -- cycle
+			% 3π/2
+			(5.1374,-1.3) arc[start angle=180,end angle=0,radius=0.075] -- ++(0,-0.2)
+			arc[start angle=0,end angle=-180,radius=0.075] -- cycle
+			% 2π
+			(6.7082,-1.3) arc[start angle=180,end angle=0,radius=0.075] -- ++(0,-0.2)
+			arc[start angle=0,end angle=-180,radius=0.075] -- cycle
+			% e²
+			(7.8141,-1.3) arc[start angle=180,end angle=0,radius=0.075] -- ++(0,-0.2)
+			arc[start angle=0,end angle=-180,radius=0.075] -- cycle
+			
+			% Gate connection holes
+			(1A) circle (0.15)
+			(1B) circle (0.15)
+			(1Y) circle (0.15)
+			(2A) circle (0.15)
+			(2B) circle (0.15)
+			(2Y) circle (0.15)
+			(3A) circle (0.15)
+			(3B) circle (0.15)
+			(3Y) circle (0.15)
+			(4A) circle (0.15)
+			(4B) circle (0.15)
+			(4Y) circle (0.15)
+			
+			% Penrose cutouts
+			% Kite, tail section
+			(KITE-TAIL) ++(-126:0.075)
+			arc[start angle=234,end angle=126,radius=0.075]
+			-- ++(36:1.3181)
+			arc[start angle=126,end angle=-54,radius=0.075]
+			-- ++(-144:0.2148) -- ++(-36:0.3968)
+			arc[start angle=54,end angle=-126,radius=0.075]
+			-- ++(144:0.4493) -- ++(-144:0.8423)
+			-- ++(-36:0.8423) -- ++(36:0.4493)
+			arc[start angle=126,end angle=-54,radius=0.075]
+			-- ++(-144:0.3968) -- ++(-36:0.2148)
+			arc[start angle=54,end angle=-126,radius=0.075]
+			-- cycle
+			% Kite, head section
+			(KITE-HEAD) ++(-18:0.075)
+			arc[start angle=-18,end angle=18,radius=0.075]
+			-- ++(108:0.7013)
+			arc[start angle=18,end angle=198,radius=0.075]
+			-- ++(-72:0.5968) -- ++(180:0.3968)
+			arc[start angle=90,end angle=270,radius=0.075]
+			-- ++(0:0.3968) -- ++(-108:0.5968)
+			arc[start angle=172,end angle=342,radius=0.075]
+			-- cycle
+			% Kite, left wing section
+			(KITE-LEFT) ++(126:0.075)
+			arc[start angle=126,end angle=18,radius=0.075]
+			-- ++(-72:0.3177)
+			arc[start angle=18,end angle=-162,radius=0.075]
+			-- ++(108:0.2148) -- ++(-144:0.5968)
+			arc[start angle=-54,end angle=-234,radius=0.075]
+			-- cycle
+			% Kite, right wing section
+			(KITE-RIGHT) ++(-126:0.075)
+			arc[start angle=-126,end angle=-18,radius=0.075]
+			-- ++(72:0.3177)
+			arc[start angle=-18,end angle=162,radius=0.075]
+			-- ++(-108:0.2148) -- ++(144:0.5968)
+			arc[start angle=54,end angle=234,radius=0.075]
+			-- cycle
+			% Kite, center section
+			(KITE-CENTER) ++(180:0.075)
+			arc[start angle=0,end angle=36,radius=1.543]
+			arc[start angle=216,end angle=36,radius=0.075]
+			arc[start angle=36,end angle=14.9,radius=1.693]
+			arc[start angle=156,end angle=108,radius=1.075]
+			arc[start angle=108,end angle=-72,radius=0.075]
+			arc[start angle=108,end angle=252,radius=0.925]
+			arc[start angle=72,end angle=-108,radius=0.075]
+			arc[start angle=-108,end angle=-156,radius=1.075]
+			arc[start angle=-14.9,end angle=-36,radius=1.693]
+			arc[start angle=-36,end angle=-216,radius=0.075]
+			arc[start angle=-36,end angle=0,radius=1.543]
+			-- cycle
+			
+			% Dart, tail section
+			(DART-TAIL) ++(18:0.075)
+			arc[start angle=18,end angle=-18,radius=0.075]
+			-- ++(-108:0.3294)
+			arc[start angle=-18,end angle=-198,radius=0.075]
+			-- ++(72:0.2937) -- ++(108:0.2937)
+			arc[start angle=198,end angle=18,radius=0.075]
+			-- cycle
+			% Dart, head section
+			(DART-HEAD) ++(54:0.075)
+			arc[start angle=54,end angle=-54,radius=0.075]
+			-- ++(-144:0.6996)
+			arc[start angle=-54,end angle=-234,radius=0.075]
+			-- ++(36:0.5968) -- ++(144:0.5968)
+			arc[start angle=234,end angle=54,radius=0.075]
+			-- cycle
+			% Dart, left wing section
+			(DART-LEFT) ++(-162:0.075)
+			arc[start angle=198,end angle=54,radius=0.075]
+			-- ++(-36:1.3294)
+			arc[start angle=54,end angle=-126,radius=0.075]
+			-- ++(144:0.2216)
+			arc[start angle=-36,end angle=-198,radius=0.075]
+			-- ++(72:0.0275) -- ++(144:0.7147) -- ++(-72:0.4692)
+			arc[start angle=18,end angle=-162,radius=0.075]
+			-- cycle
+			% Dart, right wing section
+			(DART-RIGHT) ++(162:0.075)
+			arc[start angle=-198,end angle=-54,radius=0.075]
+			-- ++(36:1.3294)
+			arc[start angle=-54,end angle=126,radius=0.075]
+			-- ++(-144:0.2216)
+			arc[start angle=36,end angle=198,radius=0.075]
+			-- ++(-72:0.0275) -- ++(-144:0.7147) -- ++(72:0.4692)
+			arc[start angle=-18,end angle=162,radius=0.075]
+			-- cycle
+			% Dart, center section
+			(DART-CENTER) ++(180:0.075)
+			arc[start angle=0,end angle=108,radius=0.543]
+			arc[start angle=-72,end angle=-252,radius=0.075]
+			arc[start angle=108,end angle=30,radius=0.6931]
+			arc[start angle=161.2,end angle=144,radius=1.075]
+			arc[start angle=144,end angle=-36,radius=0.075]
+			arc[start angle=144,end angle=216,radius=0.925]
+			arc[start angle=36,end angle=-144,radius=0.075]
+			arc[start angle=-144,end angle=-161.2,radius=1.075]
+			arc[start angle=-30,end angle=-108,radius=0.6931]
+			arc[start angle=-108,end angle=-288,radius=0.075]
+			arc[start angle=-108,end angle=0,radius=0.543]
+			-- cycle
+			
+			% Other holes
+			(7.5144,-2) circle (0.075)
+			(9.525,-1.7462) circle (0.04)
+			(9.525,-2.0003) circle (0.05);
+
+		% Fill PCB
+		\path[use path=\pcboutline,fill=white!95!black,even odd rule];
+
+		% Clip everything that follows at the PCB edges
+		\begin{scope}
+			\path[use path=\pcboutline,clip];
+
+			% Exposed copper pads
+			\path[fill=yellow!80!black,even odd rule]
+				% Battery negative pole
+				(1.73,-8.27) coordinate(BATT) circle (0.89)
+				% 1A
+				(0,-1.9177) -- ++(2,0) arc[start angle=90,end angle=-90,radius=0.4] -- ++(-2,0) -- cycle
+				(1A) circle (0.15)
+				% 1B
+				(0,-2.9973) -- ++(2,0) arc[start angle=90,end angle=-90,radius=0.4] -- ++(-2,0) -- cycle
+				(1B) circle (0.15)
+				% 1Y
+				(1Y) circle (0.2) circle (0.15)
+				% 2A
+				(0,-4.0767) -- ++(2,0) arc[start angle=90,end angle=-90,radius=0.4] -- ++(-2,0) -- cycle
+				(2A) circle (0.15)
+				% 2B
+				(0,-5.1562) -- ++(2,0) arc[start angle=90,end angle=-90,radius=0.4] -- ++(-2,0) -- cycle
+				(2B) circle (0.15)
+				% 2Y
+				(2Y) circle (0.2) circle (0.15)
+				% 3A
+				(2.9655,-10) -- ++(0,2) arc[start angle=180,end angle=0,radius=0.4] -- ++(0,-2) -- cycle
+				(3A) circle (0.15)
+				% 3B
+				(4.045,-10) -- ++(0,2) arc[start angle=180,end angle=0,radius=0.4] -- ++(0,-2) -- cycle
+				(3B) circle (0.15)
+				% 3Y
+				(3Y) circle (0.2) circle (0.15)
+				% 4A
+				(5.1245,-10) -- ++(0,2) arc[start angle=180,end angle=0,radius=0.4] -- ++(0,-2) -- cycle
+				(4A) circle (0.15)
+				% 4B
+				(6.204,-10) -- ++(0,2) arc[start angle=180,end angle=0,radius=0.4] -- ++(0,-2) -- cycle
+				(4B) circle (0.15)
+				% 4Y
+				(4Y) circle (0.2) circle (0.15);
+			
+			% Electronic components
+			\IcSsopFourteen{5.3023,-4.1275}{-90}
+			\SotTwentyThree{4.445,-4.1275}{90}
+			\SolderJumper{4.445,-3.7782}{0}
+			\CerCapTwelveOhSix{5.8102,-4.1275}{90}
+			\ResistorArrayQuadOhSixOhThree{5.0483,-3.3343}{-90}[102]
+			\ResistorArrayQuadOhSixOhThree{5.55873,-3.3343}{-90}[473]
+			\ResistorArrayQuadOhSixOhThree{5.0483,-4.9212}{-90}[102]
+			\ResistorArrayQuadOhSixOhThree{5.5583,-4.9212}{-90}[473]
+			\LedTwelveOhSix{4.0322,-2.8575}{-90}[#3]
+			\LedTwelveOhSix{4.0322,-5.0165}{-90}[#4]
+			\LedTwelveOhSix{3.9053,-5.969}{180}[#5]
+			\LedTwelveOhSix{6.0642,-5.969}{0}[#6]
+			
+			% Silkscreen
+			% Scale
+			\path
+				(0.0635,-0.0635) node[anchor=north east,rotate=90,scale=0.6]{cm}
+				(9.87425,-0.0635) node[anchor=south east,rotate=90,scale=0.6]{cm};
+			% Centimeter marks
+			\foreach \x in {0,...,9} {%
+				\path[draw=black] (0.5,-0.02) ++(\x,0) -- ++(0,-0.5) ++(0,-0.35) node[scale=0.7]{\x};
+			}
+			\foreach \x in {0,...,8} {%
+				% Half centimeter marks
+				\path[draw=black] (1,-0.02) ++(\x,0) -- ++(0,-0.37);
+				%% Millimeter marks
+				\foreach \t in {1,2,3,4,6,7,8,9} {%
+					\path[draw=black] (0.5,-0.02) ++(\x,0) ++(\t/10,0) -- ++(0,-0.25);
+				}
+			}
+			% Special numbers
+			\path[draw=black]
+				(0.025,-1.4) -- ++(0.375,0)
+				(0.6,-1.4) -- ++(1.37,0)
+				(2.12725,-1.7145) node[scale=0.6]{$\pi$/2}
+				(2.17,-1.4) -- ++(9.5,0)
+				(3.2182818,-1.78) node[scale=0.6]{$e$}
+				(3.32,-1.4) -- ++(0.22,0)
+				(3.641593,-1.78) node[scale=0.6]{$\pi$}
+				(3.74,-1.4) -- ++(1.37,0)
+				(5.2123894,-1.78) node[scale=0.6]{3$\pi$/2}
+				(5.31,-1.4) -- ++(1.37,0)
+				(6.783186,-1.78) node[scale=0.6]{2$\pi$}
+				(6.9,-1.4) -- ++(0.89,0)
+				(7.8890561,-1.78) node[scale=0.6]{$e^2$}
+				(7.99,-1.4) -- ++(1.985,0);
+			% Hyperbola
+			\path (0.67625,-7) node[anchor=west,rotate=-82,scale=0.7]{HYP};
+			\path[draw=black] (0.284,-5) -- ++(0.25,0);
+			\path (0.559,-5) node[anchor=west,scale=0.4]{(0|5)};
+			\path[draw=black] (5,-9.7) -- ++(0,0.25);
+			\path (5,-9.3885) node[anchor=west,rotate=90,scale=0.4]{(5|0)};
+			% Parabola
+			\path (8.66775,-7.71525) node[anchor=west,rotate=70,scale=0.7]{PAR};
+			\path[draw=black] (7.51443,-9.9) -- ++(0,0.25);
+			\path (7.51443,-9.5885) node[anchor=west,rotate=90,scale=0.4]{(0|0)};
+			\path[draw=black] (9.9,-3.7565) -- ++(-0.25,0);
+			\path (9.7155,-3.683) node[anchor=west,rotate=90,scale=0.4]{(2.5|6.25)};
+			% NAND gates
+			\path (2.025,-9.23) node[scale=0.6]{-};
+			\NandGate{2.8575,-2.8575}{0}
+			\path
+				(2.44475,-2.31775) node[scale=0.4,anchor=west]{1A}
+				(2.44475,-3.39725) node[scale=0.4,anchor=west]{1B}
+				(3.556,-2.6035) node[scale=0.4,anchor=south]{1Y};
+			\NandGate{2.8575,-5.0165}{0}
+			\path
+				(2.44475,-4.47675) node[scale=0.4,anchor=west]{2A}
+				(2.44475,-5.55625) node[scale=0.4,anchor=west]{2B}
+				(3.556,-4.7625) node[scale=0.4,anchor=south]{2Y};
+			\NandGate{3.9053,-7.1438}{90}
+			\path
+				(3.3655,-7.5565) node[scale=0.4,rotate=90,anchor=west]{3A}
+				(4.445,-7.5565) node[scale=0.4,rotate=90,anchor=west]{3B}
+				(3.65125,-6.44525) node[scale=0.4,rotate=90,anchor=south]{3Y};
+			\NandGate{6.0642,-7.1438}{90}
+			\path
+				(5.5245,-7.5565) node[scale=0.4,rotate=90,anchor=west]{4A}
+				(6.604,-7.5565) node[scale=0.4,rotate=90,anchor=west]{4B}
+				(5.81025,-6.44525) node[scale=0.4,rotate=90,anchor=south]{4Y};
+			% Penrose colors
+			\path[draw=black] (9.4615,-2.3495) node[scale=0.4]{G}
+				(9.239025,-2.3495) -- ++(0.1385,0)
+				++(-0.1385,0) ++(0.0432,0.0318) -- ++(-0.0432,-0.0318) -- ++(0.0432,-0.0318);
+			\path[draw=black] (6.985,-5.3995664) node[scale=0.4]{G}
+				(7.16675,-5.21782) -- ++(-0.0865,-0.0865)
+				++(0.0865,0.0865) ++(-0.05,0) -- ++(0.05,0) -- ++(0,-0.05);
+			\path[draw=black] (8.1915,-4.699) node[scale=0.4]{R}
+				(8.0645,-4.46525) ++(-0.0318,-0.0432) -- ++(0.0318,0.0432) -- ++(0.0318,-0.0432)
+				++(-0.0318,0.0432) .. controls ++(0,-0.0432) and ++(-0.0635,0.0635) .. ++(0.0635,-0.1702)
+				(8.3185,-4.953) ++(-0.0318,0.0432) -- ++(0.0318,-0.0432) -- ++(0.0318,0.0432)
+				++(-0.0318,-0.0432) .. controls ++(0,0.0432) and ++(0.0635,-0.0432) .. ++(-0.0635,0.171);
+		\end{scope}
+
+		% Draw PCB outline
+		\path[use path=\pcboutline,draw=black];
+	\end{scope}
+}
+
+%------------------------------------------------------------------------------
+% Conic Sections
+
+% \ParabolaOutline{Position of upper left corner of ruler}{angle of rotation}[color]
+\NewDocumentCommand{\ParabolaOutline}{m m O{blue}}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[draw=#3,line width=0.4mm,line cap=round] (7.5,-10)
+			\foreach \x in {1,...,50} {-- ($(7.5,-10)+(\x/20,\x*\x/400)$)};
+	\end{scope}
+}
+
+% \HyperbolaOutline{Position of upper left corner of ruler}{angle of rotation}[color]
+\NewDocumentCommand{\HyperbolaOutline}{m m O{blue}}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[draw=#3,line width=0.4mm,line cap=round] (0.2,-5)
+			\foreach \x in {4,...,100} {-- ($(0,-10)+(\x/20,20/\x)$)};
+	\end{scope}
+}
+
+%------------------------------------------------------------------------------
+% Penrose
+
+% Golden ratio
+% gr=1/2+sqrt(5), the positive solution of x²=x+1.
+% Note that gr² = gr + 1 and 1/gr = gr - 1 and 1/gr² = 2 - gr. 
+\pgfmathsetmacro{\gr}{1.618033989}
+
+% Outlines
+% \KiteOutline{Position of upper left corner of ruler}{angle of rotation}[color]
+\NewDocumentCommand{\KiteOutline}{m m O{blue}}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[draw=#3,line width=0.4mm,line cap=round]
+			(KITE-HEAD) -- ++(108:0.6975) (KITE-HEAD) -- ++(-108:0.6975)
+			(KITE-TAIL) -- ++(36:1.318) (KITE-TAIL) -- ++(-36:1.318)
+			(KITE-LEFT) -- ++(-144:0.7) (KITE-LEFT) -- ++(-72:0.318)
+			(KITE-RIGHT) -- ++(144:0.7) (KITE-RIGHT) -- ++(72:0.318);
+	\end{scope}
+}
+% \DartOutline{Position of upper left corner of ruler}{angle of rotation}[color]
+\NewDocumentCommand{\DartOutline}{m m O{blue}}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[draw=#3,line width=0.4mm,line cap=round]
+			(DART-HEAD) -- ++(144:0.7) (DART-HEAD) -- ++(-144:0.7)
+			(DART-TAIL) -- ++(108:0.318) (DART-TAIL) -- ++(-108:0.318)
+			(DART-LEFT) -- ++(-36:1.318) (DART-LEFT) -- ++(-72:0.7)
+			(DART-RIGHT) -- ++(36:1.318) (DART-RIGHT) -- ++(72:0.7);
+	\end{scope}
+}
+
+% Matching rules
+% \KiteMatching{Position of upper left corner of ruler}{angle of rotation}
+\NewDocumentCommand{\KiteMatching}{m m}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[draw=red,line width=0.4mm,line cap=round]
+			(KITE-TAIL) ++(36:1.618) arc[start angle=36,end angle=-36,radius=1.618];
+		\path[draw=green!70!black,line width=0.4mm,line cap=round]
+			(KITE-HEAD) ++(108:1) arc[start angle=108,end angle=252,radius=1];
+	\end{scope}
+}
+% \DartMatching{Position of upper left corner of ruler}{angle of rotation}
+\NewDocumentCommand{\DartMatching}{m m}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[draw=green!70!black,line width=0.4mm,line cap=round]
+			(DART-TAIL) ++(108:0.618) arc[start angle=108,end angle=-108,radius=0.618];
+		\path[draw=red,line width=0.4mm,line cap=round]
+			(DART-HEAD) ++(144:1) arc[start angle=144,end angle=216,radius=1];
+	\end{scope}
+}
+
+% Decomposition lines
+% \KiteDecomp{Position of upper left corner of ruler}{angle of rotation}[color]
+\NewDocumentCommand{\KiteDecomp}{m m O{orange}}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[draw=#3,line width=0.4mm,line cap=round]
+			(KITE-TAIL) ++(36:1) -- ++(-36:0.5)
+			(KITE-TAIL) ++(-36:1) -- ++(36:0.5)
+			(KITE-HEAD) -- ++(180:0.5);
+	\end{scope}
+}
+% \DartDecomp{Position of upper left corner of ruler}{angle of rotation}[color]
+\NewDocumentCommand{\DartDecomp}{m m O{orange}}{%
+	\begin{scope}[transform shape, shift={(#1)}, rotate=#2]
+		\path[draw=#3,line width=0.4mm,line cap=round]
+			(DART-LEFT) ++(-36:1) -- ++(-108:0.082)
+			(DART-RIGHT) ++(36:1) -- ++(108:0.082);
+	\end{scope}
+}
+
+% Plain penrose tiles (no matching condition, no decomposition)
+% \KitePlain[*][name]{position}{angle of rotation}[fill color][draw color]
+% \DartPlain[*][name]{position}{angle of rotation}[fill color][draw color]
+% The starred variant omits printing the name.
+\NewDocumentCommand{\KitePlain}{s O{NULL} m m O{green!50!white} O{black}}{%
+	\begin{scope}[transform shape, shift={(#3)}, rotate=#4]
+		% Set coordinates
+		\path
+			(0,0) coordinate (#2-HEAD)
+			(108:1) coordinate (#2-LEFT)
+			(-108:1) coordinate (#2-RIGHT)
+			(180:\gr) coordinate (#2-TAIL)
+			(180:\gr/2) coordinate (#2);
+		% Draw shape
+		\path[draw=#6,fill=#5,line cap=round,line join=round] (#2-HEAD) -- (#2-LEFT) -- (#2-TAIL) -- (#2-RIGHT) -- cycle;
+		% Label for non-starred version
+		\IfBooleanF{#1}{\path (#2) node{\tiny #2};}
+	\end{scope}
+}
+\NewDocumentCommand{\DartPlain}{s O{NULL} m m O{blue!40!white} O{black}}{%
+	\begin{scope}[transform shape, shift={(#3)}, rotate=#4]
+		% Set coordinates
+		\path
+			(0,0) coordinate (#2-HEAD)
+			(144:\gr) coordinate (#2-LEFT)
+			(-144:\gr) coordinate (#2-RIGHT)
+			(180:1) coordinate (#2-TAIL)
+			(180:1/2) coordinate (#2);
+		% Draw shape
+		\path[draw=#6,fill=#5,line cap=round,line join=round] (#2-HEAD) -- (#2-LEFT) -- (#2-TAIL) -- (#2-RIGHT) -- cycle;
+		% Label for non-starred version
+		\IfBooleanF{#1}{\path (#2) node{\tiny #2};}
+	\end{scope}
+}
+
+% Penrose half tiles
+% \HalfKiteLeft[*][name]
+% \HalfKiteRight[*][name]
+% \HalfDartLeft[*][name]
+% \HalfDartRight[*][name]
+% The starred variants omit the decomposition lines
+\NewDocumentCommand{\HalfKiteLeft}{s O{NULL}}{%
+	% Set coordinates
+	\path
+		(0,0) coordinate (#2-HEAD)
+		(108:1) coordinate (#2-LEFT)
+		(180:\gr) coordinate (#2-TAIL)
+		(180:\gr-1) coordinate (#2-CENTER);
+	% Draw shape
+	\draw (#2-HEAD) -- (#2-LEFT) -- (#2-TAIL);
+	% Draw decomposition lines
+	\IfBooleanF{#1}{%
+		\draw[orange,dashed] (#2-HEAD) -- (#2-TAIL)
+			(#2-TAIL) ++(0:1) -- ++(144:\gr-1);
+	}
+	% Draw matching condition
+	\path[draw=red,line width=0.4mm,line cap=butt]
+		(#2-TAIL) ++(0:1) arc[start angle=0,end angle=36,radius=1];
+	\path[draw=green!70!black,line width=0.4mm,line cap=butt]
+		(#2-HEAD) ++(180:\gr-1) arc[start angle=180,end angle=108,radius=\gr-1];
+}
+\NewDocumentCommand{\HalfKiteRight}{s O{NULL}}{%
+	% Set coordinates
+	\path
+		(0,0) coordinate (#2-HEAD)
+		(-108:1) coordinate (#2-RIGHT)
+		(180:\gr) coordinate (#2-TAIL)
+		(180:\gr-1) coordinate (#2-CENTER);
+	% Draw shape
+	\draw (#2-HEAD) -- (#2-RIGHT) -- (#2-TAIL);
+	% Draw decomposition lines
+	\IfBooleanF{#1}{%
+		\draw[orange,dashed] (#2-HEAD) -- (#2-TAIL)
+			(#2-TAIL) ++(0:1) -- ++(-144:\gr-1);
+	}
+	% Draw matching condition
+	\path[draw=red,line width=0.4mm,line cap=butt]
+		(#2-TAIL) ++(0:1) arc[start angle=0,end angle=-36,radius=1];
+	\path[draw=green!70!black,line width=0.4mm,line cap=butt]
+		(#2-HEAD) ++(-180:\gr-1) arc[start angle=-180,end angle=-108,radius=\gr-1];
+}
+\NewDocumentCommand{\HalfDartLeft}{s O{NULL}}{%
+	% Set coordinates
+	\path
+		(0,0) coordinate (#2-HEAD)
+		(144:\gr) coordinate (#2-LEFT)
+		(180:1) coordinate (#2-TAIL)
+		(180:\gr-1) coordinate (#2-CENTER);
+	% Draw shape
+	\draw (#2-HEAD) -- (#2-LEFT) -- (#2-TAIL);
+	% Draw decomposition line
+	\IfBooleanF{#1}{\draw[orange,dashed] (#2-TAIL) -- ++(72:\gr-1);}
+	% Draw matching condition
+	\path[draw=green!70!black,line width=0.4mm,line cap=round]
+		(#2-TAIL) ++(0:2-\gr) arc[start angle=0,end angle=108,radius=2-\gr];
+	\path[draw=red,line width=0.4mm,line cap=round]
+		(#2-HEAD) ++(180:\gr-1) arc[start angle=180,end angle=144,radius=\gr-1];
+}
+\NewDocumentCommand{\HalfDartRight}{s O{NULL}}{%
+	% Set coordinates
+	\path
+		(0,0) coordinate (#2-HEAD)
+		(-144:\gr) coordinate (#2-RIGHT)
+		(180:1) coordinate (#2-TAIL)
+		(180:\gr-1) coordinate (#2-CENTER);
+	% Draw shape
+	\draw (#2-HEAD) -- (#2-RIGHT) -- (#2-TAIL);
+	% Draw decomposition line
+	\IfBooleanF{#1}{\draw[orange,dashed] (#2-TAIL) -- ++(-72:\gr-1);}
+	% Draw matching condition
+	\path[draw=green!70!black,line width=0.4mm,line cap=round]
+		(#2-TAIL) ++(0:2-\gr) arc[start angle=0,end angle=-108,radius=2-\gr];
+	\path[draw=red,line width=0.4mm,line cap=round]
+		(#2-HEAD) ++(-180:\gr-1) arc[start angle=-180,end angle=-144,radius=\gr-1];
+}
+
+% Penrose tiles
+% \Kite[*][name]{position}{angle of rotation}
+% \Dart[*][name]{position}{angle of rotation}
+% The starred variants omit the decomposition lines.
+\NewDocumentCommand{\Kite}{s O{NULL} m m}{%
+	\begin{scope}[transform shape, shift={(#3)}, rotate=#4]
+		\IfBooleanTF{#1}{%
+			\HalfKiteLeft*[#2]
+			\HalfKiteRight*[#2]
+		}{%
+			\HalfKiteLeft[#2]
+			\HalfKiteRight[#2]
+		}
+	\end{scope}
+}
+\NewDocumentCommand{\Dart}{s O{NULL} m m}{%
+	\begin{scope}[transform shape, shift={(#3)}, rotate=#4]
+		\IfBooleanTF{#1}{%
+			\HalfDartLeft*[#2]
+			\HalfDartRight*[#2]
+		}{%
+			\HalfDartLeft[#2]
+			\HalfDartRight[#2]
+		}
+	\end{scope}
+}
+
+% Recursively decomposed Penrose half tiles
+% \HalfKiteLeftRec[*][name]{recursion depth}
+% \HalfKiteRightRec[*][name]{recursion depth}
+% \HalfDartLeftRec[*][name]{recursion depth}
+% \HalfDartRightRec[*][name]{recursion depth}
+% The starred variants omit the decomposition lines.
+\NewDocumentCommand{\HalfKiteLeftRec}{s O{NULL} m}{%
+	\ifnum #3=0
+		\IfBooleanTF{#1}{%
+			\HalfKiteLeft*[#2]
+		}{%
+			\HalfKiteLeft[#2]
+		}
+	\else
+		\pgfmathsetmacro{\recdepth}{int(#3-1)}
+		\begin{scope}[scale=\gr-1]
+			\begin{scope}[transform shape,shift={(180:1)},rotate=-108]
+				\IfBooleanTF{#1}{\HalfKiteLeftRec*[#2-KL]{\recdepth}}{\HalfKiteLeftRec*[#2-KL]{\recdepth}}
+			\end{scope}
+			\begin{scope}[transform shape,shift={(180:1)},rotate=-108]
+				\IfBooleanTF{#1}{\HalfKiteRightRec*[#2-KL]{\recdepth}}{\HalfKiteRightRec*[#2-KL]{\recdepth}}
+			\end{scope}
+			\begin{scope}[transform shape,shift={(180:\gr+1)},rotate=-144]
+				\IfBooleanTF{#1}{\HalfDartLeftRec*[#2-D]{\recdepth}}{\HalfDartLeftRec*[#2-D]{\recdepth}}
+			\end{scope}
+		\end{scope}
+	\fi
+}
+\NewDocumentCommand{\HalfKiteRightRec}{s O{NULL} m}{%
+	\ifnum #3=0
+		\IfBooleanTF{#1}{%
+			\HalfKiteRight*[#2]
+		}{%
+			\HalfKiteRight[#2]
+		}
+	\else
+		\pgfmathsetmacro{\recdepth}{int(#3-1)}
+		\begin{scope}[scale=\gr-1]
+			\begin{scope}[transform shape,shift={(180:1)},rotate=108]
+				\IfBooleanTF{#1}{\HalfKiteLeftRec*[#2-KR]{\recdepth}}{\HalfKiteLeftRec*[#2-KR]{\recdepth}}
+			\end{scope}
+			\begin{scope}[transform shape,shift={(180:1)},rotate=108]
+				\IfBooleanTF{#1}{\HalfKiteRightRec*[#2-KR]{\recdepth}}{\HalfKiteRightRec*[#2-KR]{\recdepth}}
+			\end{scope}
+			\begin{scope}[transform shape,shift={(180:\gr+1)},rotate=144]
+				\IfBooleanTF{#1}{\HalfDartRightRec*[#2-D]{\recdepth}}{\HalfDartRightRec*[#2-D]{\recdepth}}
+			\end{scope}
+		\end{scope}
+	\fi
+}
+\NewDocumentCommand{\HalfDartLeftRec}{s O{NULL} m}{%
+	\ifnum #3=0
+		\IfBooleanTF{#1}{%
+			\HalfDartLeft*[#2]
+		}{%
+			\HalfDartLeft[#2]
+		}
+	\else
+		\pgfmathsetmacro{\recdepth}{int(#3-1)}
+		\begin{scope}[scale=\gr-1]
+			\begin{scope}[transform shape,shift={(180:\gr)},rotate=180]
+				\IfBooleanTF{#1}{\HalfKiteRightRec*[#2-K]{\recdepth}}{\HalfKiteRightRec*[#2-K]{\recdepth}}
+			\end{scope}
+			\begin{scope}[transform shape,shift={(144:\gr+1)},rotate=144]
+				\IfBooleanTF{#1}{\HalfDartLeftRec*[#2-D]{\recdepth}}{\HalfDartLeftRec*[#2-D]{\recdepth}}
+			\end{scope}
+		\end{scope}
+	\fi
+}
+\NewDocumentCommand{\HalfDartRightRec}{s O{NULL} m}{%
+	\ifnum #3=0
+		\IfBooleanTF{#1}{%
+			\HalfDartRight*[#2]
+		}{%
+			\HalfDartRight[#2]
+		}
+	\else
+		\pgfmathsetmacro{\recdepth}{int(#3-1)}
+		\begin{scope}[scale=\gr-1]
+			\begin{scope}[transform shape,shift={(180:\gr)},rotate=180]
+				\IfBooleanTF{#1}{\HalfKiteLeftRec*[#2-K]{\recdepth}}{\HalfKiteLeftRec*[#2-K]{\recdepth}}
+			\end{scope}
+			\begin{scope}[transform shape,shift={(-144:\gr+1)},rotate=-144]
+				\IfBooleanTF{#1}{\HalfDartRightRec*[#2-D]{\recdepth}}{\HalfDartRightRec*[#2-D]{\recdepth}}
+			\end{scope}
+		\end{scope}
+	\fi
+}
+
+% Recursively decomposed Penrose tiles
+% \KiteRec[*][name]{position}{angle of rotation}{recursion depth}
+% \DartRec[*][name]{position}{angle of rotation}{recursion depth}
+% The starred variants omit the decomposition lines.
+\NewDocumentCommand{\KiteRec}{s O{NULL} m m m}{%
+	\begin{scope}[transform shape, shift={(#3)}, rotate=#4]
+		\path
+			(0,0) coordinate (#2-HEAD)
+			(108:1) coordinate (#2-LEFT)
+			(-108:1) coordinate (#2-RIGHT)
+			(180:\gr) coordinate (#2-TAIL);
+		\IfBooleanTF{#1}{%
+			\HalfKiteLeftRec*[#2]{#5}
+			\HalfKiteRightRec*[#2]{#5}
+		}{%
+			\HalfKiteLeftRec[#2]{#5}
+			\HalfKiteRightRec[#2]{#5}
+		}
+	\end{scope}
+}
+\NewDocumentCommand{\DartRec}{s O{NULL} m m m}{%
+	\begin{scope}[transform shape, shift={(#3)}, rotate=#4]
+		\path
+			(0,0) coordinate (#2-HEAD)
+			(144:\gr) coordinate (#2-LEFT)
+			(-144:\gr) coordinate (#2-RIGHT)
+			(180:1) coordinate (#2-TAIL);
+		\IfBooleanTF{#1}{%
+			\HalfDartLeftRec*[#2]{#5}
+			\HalfDartRightRec*[#2]{#5}
+		}{%
+			\HalfDartLeftRec[#2]{#5}
+			\HalfDartRightRec[#2]{#5}
+		}
+	\end{scope}
+}
+
+% Symmetry indicators
+% \SymTranslation{start position}{end position}
+\NewDocumentCommand{\SymTranslation}{m m}{%
+	\path[->,draw=red,line width=0.4mm] (#1) -- (#2);
+}
+
+% \SymRotation{center position}{angle}
+\NewDocumentCommand{\SymRotation}{m m}{%
+	\path[fill=red] (#1) circle[radius=0.4mm];
+	\path[->,draw=red,line width=0.4mm] ($(#1)+(0:0.25)$) arc[start angle=0,end angle=#2,radius=0.25];
+}
+
+% \SymReflection{start position of axis}{end position of axis}
+\NewDocumentCommand{\SymReflection}{m m}{%
+	\path[dashed,draw=red,line width=0.4mm] (#1) -- (#2);
+}
+% \SymGlideReflection{start position}{end position}[overshoot at start][overshoot at end]
+\NewDocumentCommand{\SymGlideReflection}{m m O{10} O{10}}{%
+	\path[dashed,draw=red,line width=0.4mm,shorten >=-#3,shorten <=-#4] (#1) -- (#2);
+	\path[->,draw=red,line width=0.4mm] (#1) -- (#2);
+}

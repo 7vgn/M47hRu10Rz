@@ -2082,7 +2082,7 @@ Kannst du einen Volladdierer konstruieren? Tipp: Stelle zuerst die Funktionstabe
 
 %------------------------------------------------------------------------------
 \newpage
-\section[Kegelschnitte (Geometrie und Algebra)]{Kegelschnitte\\ {\large(Geometrie und Algebra)}}\label{sec:quadrics}
+\section[Zerschnittene Kegel (Geometrie, Algebra und Physik)]{Zerschnittene Kegel\\ {\large(Geometrie, Algebra und Physik)}}\label{sec:quadrics}
 \tikzsetfigurename{CH4-}
 \subsection*{Level 1}
 Kannst du die drei folgenden Figuren identifizieren?
@@ -2204,6 +2204,132 @@ Die Parabel bekommen wir beim Schnitt mit der schiefen Ebene $z=y+1$:
 \end{tikzpicture}
 \end{center}
 
+Sind das alle Kegelschnitte? Streng genommen nein: Versuchen wir es zum Beispiel mit der Ebene $z=\frac{1}{2}\cdot y+1$ (ähnlich wie beim Kreis, nur ein bisschen schief):
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=19cm,xlabel=x,ylabel=y,zlabel=z,unit vector ratio={1 1 1},xmin=-2.2,xmax=2.2,ymin=-2.2,ymax=2.2,zmin=-2.2,zmax=2.2]
+	% Upper half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{x});
+	% Lower half cone
+	\addplot3[surf,shader=flat,fill opacity=0.5,blue,domain=0:2,y domain=0:-2*pi,samples=10,samples y=40,z buffer=sort] ({x*cos(deg(y))},{x*sin(deg(y))},{-x});
+	% Plane
+	\addplot3[surf,shader=flat,fill opacity=0.5,green!50!black,domain=-2:2,y domain=-2:2,samples=10,samples y=10,z buffer=sort] ({x},{y},{1+0.5*y});
+	% Ellipse
+	\addplot3[red,thick,domain=-1.1547:1.1547,samples=100,samples y=0] ({x},{2/3*(sqrt(4-3*x*x)+1)},{1/3*(sqrt(4-3*x*x)+4)});
+	\addplot3[red,thick,domain=-1.1547:1.1547,samples=100,samples y=0] ({x},{-2/3*(sqrt(4-3*x*x)-1)},{1/3*(4-sqrt(4-3*x*x))});
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Hier bekommen wir einen in die Länge gezogenen Kreis oder vornehmer eine "`Ellipse"'. Das ist zwar nicht ganz genau dasselbe wie zuvor, aber auch nichts völlig Neues. Wenn man die Ebene verschiebt, wird die Ellipse größer oder kleiner, ändert aber ihre Form nicht fundamental. 
 
+Ähnlich kann man die Ebene der Hyperbel etwas kippen und bekommt eine etwas gestreckte oder gestauchte Hyperbel. Beim Verschieben in $y$-Richtung wird die Hyperbel größer oder kleiner. 
+
+Bei der Parabel kann man dagegen den Winkel der Ebene nicht ändern, ohne sofort zu einer Ellipse oder Hyperbel zu kommen. Man kann sie lediglich verschieben und erhält dann eine etwas weitere oder engere Parabel. 
+
+Zusammengefasst ergibt das Schneiden eines Kegels also entweder eine Ellipse (ein Kreis ist nur ein Spezialfall einer Ellipse) oder eine Parabel oder eine Hyperbel. 
+
+Es gibt noch sogenannte "`ausgeartete"' Kegelschnitte. Die entstehen dann, wenn die Ebene genau durch die Kegelspitze, also den Ursprung geht. Dann entsteht entweder ein einzelner Punkt oder eine Gerade oder zwei sich schneidende Geraden. Diese Kegelschnitte ignoriert man meist, schließlich treffen nur die wenigsten Ebenen genau diese Kegelspitze. 
+
+\subsection*{Level 2}
+Ein $\qty{1000}{\kg}$ schweres Raumschiff befindet sich \qty{100}{\km} über der Erdoberfläche. Die Gravitation des Planeten zieht das Schiff herunter, sie übt die Kraft
+\[F_G=G\cdot\frac{m_{\mathrm{Erde}}\cdot m_{\mathrm{Schiff}}}{r^2}=\qty{9515}{\N}\]
+aus. Dabei ist $G=\SI[fraction-function=\tfrac]{6.674e-11}{\N\m\squared\per\kg\squared}$ die Gravitationskonstante und $m_{\mathrm{Erde}}=\qty{5.972e24}{\kg}$. $r=\qty{6472}{\km}$ ist der Abstand zwischen Raumschiff und Erdmittelpunkt, er setzt sich zusammen aus dem Erdradius ($\qty{6372}{\km}$) und der Höhe des Raumschiffs über der Erdoberfläche ($\qty{100}{\km}$). Das Raumschiff wird durch diese Kraft mit
+\[a=\frac{F_G}{m_{\mathrm{Schiff}}}=G\cdot\frac{m_{\mathrm{Erde}}}{r^2}=\qty{9.515}{\m\per\s\squared}\]
+beschleunigt. Dies ist etwas weniger als die Fallbeschleunigung $\qty{9.81}{\m\per\s\squared}$ auf der Erdoberfläche, da der Abstand zum Erdmittelpunkt größer ist. 
+
+Um zu verhindern, dass das Raumschiff zu Boden fällt, bringen wir es in einen Orbit, das heißt wir bewegen es so schnell seitwärts, dass die Erdanziehung gerade die Zentripetalkraft für eine Kreisbewegung mit Radius $r$ liefert. Salopp ausgedrückt: Ein Orbit ist, wenn man genau so schnell fällt, wie sich der Planet von einem weg krümmt.
+\begin{center}
+\begin{tikzpicture}
+\path[draw=black,fill=blue!20!white] (0,0) coordinate(E) circle[radius=2];
+\path (90:3) node[point](A){};
+\path (60:3) node[point](B){};
+\draw[decoration={brace,mirror,raise=15pt},decorate,green!50!black] (A) -- (90:2) node[pos=0.5,left=20pt,text=green!50!black]{\qty{100}{\km}};
+\draw[decoration={brace,mirror,raise=5pt},decorate,green!50!black] (60:2) -- (B) node[pos=0.2,right=10pt,text=green!50!black]{\qty{100}{\km}};
+\draw[->] (A) -- (A |- B) node[midway,below,sloped]{\tiny Fall};
+\draw[->] (A) -- (A -| B) node[midway,above]{\tiny Seitwärtsbewegung};
+\draw[dashed] (A -| B) -- (B) (A |- B) -- (B);
+\draw[->] (A) -- (B);
+\end{tikzpicture}
+\end{center}
+
+Die nötige Seitwärtsgeschwindigkeit $v$ lässt sich einfach berechnen, indem wir die Gravitationskraft mit der Zentripetalkraft gleichsetzen:
+\[F_G=G\cdot\frac{m_{\mathrm{Erde}}\cdot m_{\mathrm{Schiff}}}{r^2}\stackrel{!}{=}\frac{m_{\mathrm{Schiff}}v^2}{r}=F_Z\]
+Aufgelöst nach v ergibt dies
+\[v=\sqrt{G\cdot\frac{m_{\mathrm{Erde}}}{r}}=\qty{7847}{\m\per\s}.\]
+Tatsächlich wird die meiste Energie einer Trägerrakete darauf verwendet, diese Seitwärtsgeschwindigkeit zu erreichen. Auf \qty{100}{\km} Höhe zu kommen, ist vergleichsweise einfach. 
+
+Was passiert, wenn wir dem Raumschiff mehr Seitwärtsgeschwindigkeit geben, zum Beispiel \qty{8500}{\m\per\s}? Die Erdbeschleunigung reicht jetzt nicht mehr, um das Schiff in einem kreisförmigen Orbit zu halten, es entfernt sich also weiter von der Erde. Die Bahn, die es nun beschreibt, ist eine Ellipse:
+\begin{center}
+\begin{tikzpicture}
+\path[draw=black,fill=blue!20!white] (0,0) coordinate(E) circle[radius=2];
+\path (E) node[point]{} (90:3) node[point](A){} node[anchor=south east]{\tiny Periapsis} (-90:5) node[point](B){} node[anchor=north west]{\tiny Apoapsis};
+\draw (0,-1) ellipse(3 and 4);
+\draw[->] (A) -- ++(2,0) node[midway,above]{$v_1$};
+\draw[->] (B) -- ++(-1,0) node[midway,below]{$v_2$};
+\draw[decoration={brace,mirror,raise=1pt},decorate,green!50!black] (A) -- (E) node[pos=0.5,left=5pt,text=green!50!black]{$r_1$};
+\draw[decoration={brace,mirror,raise=1pt},decorate,green!50!black] (B) -- (E) node[pos=0.5,right=5pt,text=green!50!black]{$r_2$};
+\end{tikzpicture}
+\end{center}
+Am erdfernsten Punkt dieser Ellipse, Apoapsis genannt, ist das Raumschiff deutlich langsamer geworden, hat also kinetische Energie verloren. Gleichzeitig hat es potenzielle Energie (Lageenergie) hinzugewonnen, es ist jetzt $r_2=\qty{9183}{\km}$ vom Erdmittelpunkt entfernt.\footnote{Der Wert lässt sich mit der \href{https://de.wikipedia.org/wiki/Vis-Viva-Gleichung}{Vis-Viva-Gleichung} ausrechnen. Diese entsteht, wenn man neben der Energieerhaltung noch die Drehimpulserhaltung berücksichtigt. Wir möchten uns an dieser Stelle nicht weiter darum kümmern und nehmen die Zahl als gegeben an.}
+
+Den Zugewinn an potenzieller Energie kann man ausrechnen. Aus dem Physikunterricht kennst du diese Formel:
+\[E_{\mathrm{pot}}=m\cdot g\cdot h\qquad\left(g=\qty{9.81}{\m\per\s\squared}\right)\]
+Sie gibt an wie viel potenzielle Energie ein Körper mit Masse $m$ gewinnt, wenn er um $h$ angehoben wird (hier: $h=r_2-r_1$). Diese Formel funktioniert aber nur, wenn die Gewichtskraft $m\cdot g$ überall auf der Strecke $h$ gleich groß ist. Für kurze Strecken trifft das näherungsweise zu, aber im Fall unseres Raumschiffes ist der Unterschied zwischen $r_1$ und $r_2$ so groß, dass sich die Gravitationskraft in diesen beiden Höhen deutlich unterscheidet. Um dies zu berücksichtigen, teilen wir die Strecke $h=r_2-r_1$ in $n$ kleine Stücke auf, jedes mit Länge $\Delta r=\frac{r_2-r_1}{n}$. Dann rechnen wir für jedes Stück die dort wirkende Kraft und damit die Zunahme an potenzieller Energie aus und addieren diese zusammen:
+\[E_{\mathrm{pot}}=\sum_{i=1}^n G\cdot\frac{m_{\mathrm{Erde}}\cdot m_{\mathrm{Schiff}}}{\left(r_1+i\cdot\Delta r\right)^2}\cdot\Delta r\]
+
+Macht man diese Stücke unendlich klein ($n\to\infty$, $\Delta r\to 0$), dann wird aus der Summe ein Integral und wir erhalten den exakten Wert:
+\begin{align*}
+E_{\mathrm{pot}}
+&=\int_{r_1}^{r_2} G\cdot\frac{m_{\mathrm{Erde}}\cdot m_{\mathrm{Schiff}}}{r^2}dr\\
+&=G\cdot m_{\mathrm{Erde}}\cdot m_{\mathrm{Schiff}}\cdot\int_{r_1}^{r_2}\frac{1}{r^2}dr\\
+&=G\cdot m_{\mathrm{Erde}}\cdot m_{\mathrm{Schiff}}\cdot\left[-\frac{1}{r}\right]_{r_1}^{r_2}\\
+&=G\cdot m_{\mathrm{Erde}}\cdot m_{\mathrm{Schiff}}\cdot\left(\frac{1}{r_1}-\frac{1}{r_2}\right)
+=\qty{18.18}{\giga\J}
+\end{align*}
+
+Gemäß des Energieerhaltungssatzes muss die kinetische Energie $E_{\mathrm{kin}}=\frac{1}{2}\cdot m_{\mathrm{Schiff}}\cdot v^2$ um den selben Betrag abgenommen haben. Damit lässt sich die Geschwindigkeit berechnen:
+\begin{align*}
+&\qty{18.18}{\giga\J}=E_{\mathrm{kin},1}-E_{\mathrm{kin},2}=\frac{1}{2}\cdot m_{\mathrm{Schiff}}\cdot\left(v_1^2-v_2^2\right)\\
+\Rightarrow\quad&v_2=\sqrt{v_1^2-\frac{2\cdot\qty{18.18}{\giga\J}}{m_{\mathrm{Schiff}}}}=\qty{5591
+}{\m\per\s}
+\end{align*}
+
+Wenn wir dem Raumschiff in seinem erdnächsten Punkt (Periapsis gennant) eine noch höhere Geschwindigkeit $v_1$ geben, wird auch die Apoapsis $r_2$ immer höher. Wir können $r_2$ sogar bis ins Unendliche heben. Das Integral sagt uns wie viel potenzielle Energie dies verlangt:
+\begin{align*}
+E_{\mathrm{pot}}
+&=G\cdot m_{\mathrm{Erde}}\cdot m_{\mathrm{Schiff}}\cdot\int_{r_1}^\infty\frac{1}{r^2}dr\\
+&=G\cdot m_{\mathrm{Erde}}\cdot m_{\mathrm{Schiff}}\cdot\left[-\frac{1}{r}\right]_{r_1}^\infty\\
+&=G\cdot m_{\mathrm{Erde}}\cdot m_{\mathrm{Schiff}}\cdot\frac{1}{r_1}
+=\qty{61.58}{\giga\J}
+\end{align*}
+Welche Geschwindigkeit $v_1$ muss das Raumschiff dafür an der Periapsis haben?
+\begin{align*}
+&\qty{61.58}{\giga\J}=\frac{1}{2}\cdot m_{\mathrm{Schiff}}\cdot v_1^2\\
+\Rightarrow\quad&v_1=\sqrt{\frac{2\cdot\qty{61.58}{\giga\J}}{m_{\mathrm{Schiff}}}}=\qty{11100}{\m\per\s}
+\end{align*}
+
+Man nennt dies auch die Fluchtgeschwindigkeit. Sie ist nötig, um das Gravitationsfeld der Erde zu verlassen. Die Flugbahn, die das Raumschiff dabei beschreibt, ist eine Parabel:
+\begin{center}
+\begin{tikzpicture}
+\path[draw=black,fill=blue!20!white] (0,0) coordinate(E) circle[radius=2];
+\path (E) node[point]{} (90:3) node[point](A){} (-90:5);
+\draw (0,3) \foreach \x in {0,...,100} {-- (\x/20,3-\x*\x/400/6)};
+\draw[dashed] (0,3) \foreach \x in {0,...,-100} {-- (\x/20,3-\x*\x/400/6)};
+\draw[->] (A) -- ++(2,0) node[midway,above]{$v_1=\qty{11100}{\m\per\s}$};
+\draw[decoration={brace,mirror,raise=1pt},decorate,green!50!black] (A) -- (E) node[pos=0.5,left=5pt,text=green!50!black]{$r_1$};
+\end{tikzpicture}
+\end{center}
+
+Und wenn man die Geschwindigkeit $v_1$ noch weiter erhöht? Es wird dich wohl kaum überraschen, dass die Flugbahn dann zu einer Hyperbel wird:
+\begin{center}
+\begin{tikzpicture}
+\path[draw=black,fill=blue!20!white] (0,0) coordinate(E) circle[radius=2];
+\path (E) node[point]{} (90:3) node[point](A){} (-90:5);
+\draw (0,3) \foreach \x in {0,...,100} {-- (\x/20,4-sqrt(1+\x*\x/400/4)};
+\draw[dashed] (0,3) \foreach \x in {0,...,-100} {-- (\x/20,4-sqrt(1+\x*\x/400/4)};
+\draw[->] (A) -- ++(2,0) node[midway,above]{$v_1>\qty{11100}{\m\per\s}$};
+\draw[decoration={brace,mirror,raise=1pt},decorate,green!50!black] (A) -- (E) node[pos=0.5,left=5pt,text=green!50!black]{$r_1$};
+\end{tikzpicture}
+\end{center}
 
 \end{document}

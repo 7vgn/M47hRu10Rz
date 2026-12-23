@@ -17,4 +17,4 @@ This is more than a regular ruler. It contains four mathematical topics from alg
 [^links]: Links are just examples. Other sellers are available and similar parts can be substituted.  
 [^polprot]: Q1 protects against reverse polarity and is optional. If left out, the solder jumper JP1 must be bridged instead. 
 
-Required tools and materials: soldering iron, lead-free solder, hot-air station or hot plate lead-free solder paste, tweezers, flux, isopropyl alcohol for cleaning
+Required tools and materials: soldering iron, lead-free solder, hot-air station or hot plate, lead-free solder paste, tweezers, flux, isopropyl alcohol for cleaning

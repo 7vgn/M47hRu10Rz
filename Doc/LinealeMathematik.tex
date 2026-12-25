@@ -42,6 +42,7 @@
 % Additional TikZ libraries
 \usetikzlibrary{calc}
 \usetikzlibrary{decorations.pathreplacing}
+\usetikzlibrary{3d}
 
 %------------------------------------------------------------------------------
 % Units
@@ -2222,9 +2223,9 @@ Sind das alle Kegelschnitte? Streng genommen nein: Versuchen wir es zum Beispiel
 \end{center}
 Hier bekommen wir einen in die Länge gezogenen Kreis oder vornehmer eine "`Ellipse"'. Das ist zwar nicht ganz genau dasselbe wie zuvor, aber auch nichts völlig Neues. Wenn man die Ebene verschiebt, wird die Ellipse größer oder kleiner, ändert aber ihre Form nicht fundamental. 
 
-Ähnlich kann man die Ebene der Hyperbel etwas kippen und bekommt eine etwas gestreckte oder gestauchte Hyperbel. Beim Verschieben in $y$-Richtung wird die Hyperbel größer oder kleiner. 
+Ähnlich kann man die Ebene der Hyperbel etwas kippen und bekommt eine etwas gestreckte oder gestauchte Hyperbel. Beim Verschieben in $y$-Richtung wird die Hyperbel spitzer oder stumpfer. 
 
-Bei der Parabel kann man dagegen den Winkel der Ebene nicht ändern, ohne sofort zu einer Ellipse oder Hyperbel zu kommen. Man kann sie lediglich verschieben und erhält dann eine etwas weitere oder engere Parabel. 
+Bei der Parabel kann man dagegen den Winkel der Ebene nicht ändern, ohne sofort zu einer Ellipse oder Hyperbel zu kommen. Man kann sie lediglich verschieben und erhält dann eine weitere oder engere Parabel. 
 
 Zusammengefasst ergibt das Schneiden eines Kegels also entweder eine Ellipse (ein Kreis ist nur ein Spezialfall einer Ellipse) oder eine Parabel oder eine Hyperbel. 
 
@@ -2261,9 +2262,11 @@ Tatsächlich wird die meiste Energie einer Trägerrakete darauf verwendet, diese
 Was passiert, wenn wir dem Raumschiff mehr Seitwärtsgeschwindigkeit geben, zum Beispiel \qty{8500}{\m\per\s}? Die Erdbeschleunigung reicht jetzt nicht mehr, um das Schiff in einem kreisförmigen Orbit zu halten, es entfernt sich also weiter von der Erde. Die Bahn, die es nun beschreibt, ist eine Ellipse:
 \begin{center}
 \begin{tikzpicture}
+% Note: Given r_1 (periapsis) and r_2 (apoapsis), the excentricity is e=(r_2-r_1)/(r_2+r_1)
+% and the major axes are a=(r_1+r_2)/2 and b=a*sqrt(1-e²).
 \path[draw=black,fill=blue!20!white] (0,0) coordinate(E) circle[radius=2];
-\path (E) node[point]{} (90:3) node[point](A){} node[anchor=south east]{\tiny Periapsis} (-90:5) node[point](B){} node[anchor=north west]{\tiny Apoapsis};
-\draw (0,-1) ellipse(3 and 4);
+\path (E) node[point]{} (90:3) node[point](A){} node[anchor=south east]{\tiny Periapsis} (-90:7) node[point](B){} node[anchor=north west]{\tiny Apoapsis};
+\draw (0,-2) ellipse(4.58258 and 5);
 \draw[->] (A) -- ++(2,0) node[midway,above]{$v_1$};
 \draw[->] (B) -- ++(-1,0) node[midway,below]{$v_2$};
 \draw[decoration={brace,mirror,raise=1pt},decorate,green!50!black] (A) -- (E) node[pos=0.5,left=5pt,text=green!50!black]{$r_1$};
@@ -2332,4 +2335,346 @@ Und wenn man die Geschwindigkeit $v_1$ noch weiter erhöht? Es wird dich wohl ka
 \end{tikzpicture}
 \end{center}
 
+\subsection*{Level 3}
+Algebraisch gesehen ist jeder Kegelschnitt die Lösungsmenge einer quadratischen Gleichung:
+\begin{align*}
+x^2+y^2-z^2&=0&\text{(Kegel)}\\
+\alpha\cdot x+\beta\cdot y+\gamma\cdot z&=0&\text{(Ebene)}
+\end{align*}
+In der Ebenengleichung sind nicht alle Koeffizienten Null, also kann man sie nach $x$, $y$ oder $z$ auflösen und in die Kegelgleichung einsetzen. Es entsteht eine Gleichung der Form (falls nach $z$ aufgelöst wurde)
+\[a\cdot x^2+b\cdot xy+c\cdot y^2+d\cdot x+e\cdot y+f=0.\]
+
+Umgekehrt ist auch die Lösung jeder solchen quadratischen Gleichung mit zwei Variablen ein Kegelschnitt. Bevor wir uns das ansehen, hier eine kurze Erinnerung an quadratische Gleichungen mit nur einer Variablen:
+\[a\cdot x^2+b\cdot x+c=0\]
+
+Die Lösungen findet man mit der Mitternachtsformel:
+\[x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}\]
+Je nachdem ob unter der Wurzel eine negative Zahl oder Null oder eine positive Zahl steht, gibt es keine oder eine oder zwei Lösungen. 
+
+Es gibt aber noch eine andere Lösungsmethode, die quadratische Ergänzung:
+\begin{align*}
+a\cdot x^2+b\cdot x+c
+&=a\cdot x^2+b\cdot x+\frac{b^2}{4a}+c-\frac{b^2}{4a}\\
+&=a\left(x^2+2\cdot x\cdot\frac{b}{2a}+\frac{b^2}{4a^2}\right)+c-\frac{b^2}{4a}\\
+&=a\left(x+\frac{b}{2a}\right)^2+c-\frac{b^2}{4a}\\
+\end{align*}
+
+Nun substituieren wir $u=x+\frac{b}{2a}$, das entspricht einer Verschiebung des Koordinatensystems um $\frac{b}{2a}$ nach links. Die Gleichung wird zu $a\cdot u^2+\left(c-\frac{b^2}{4a}\right)=0$ oder äquivalent $a\cdot u^2=\frac{b^2}{4a}-c$, einer quadratischen Gleichung ohne linearen Term. 
+\begin{center}
+\begin{tikzpicture}
+% Coordinate system for x
+\draw[->] (-5,0) -- (5,0) node[right] {$x$};
+\draw[->] (0,-1) -- (0,5) node[above] {$y$};
+% Coordinate system for u
+\draw[->,red,dashed] (-7,0) -- (3,0) node[right] {$u$};
+\draw[->,red,dashed] (-2,-1) -- (-2,5) node[above] {$y$};
+% Parabola
+\draw[color=blue,domain=-3:3,smooth] plot (\x-2,1/2*\x*\x);
+\path (1,4.5) node[anchor=south west,text=blue]{$a\cdot u^2$};
+% Line
+\draw[green!50!black,dotted] (-7,1) -- ++(10,0) node[anchor=west,text=green!50!black]{$\frac{b^2}{4a}-c$};
+\draw (-0.58579,0) node[point,fill=green!50!black]{} (-3.41421,0) node[point,fill=green!50!black]{};
+\end{tikzpicture}
+\end{center}
+Die Art der Lösungsmenge kann man daran ablesen, ob $\frac{b^2}{4a}-c$ kleiner, gleich oder größer als Null ist. Im ersten Fall gibt es keine Lösung, im zweiten Fall ist $u=0$ die einzige Lösung und im dritten Fall sind die beiden Lösungen $u=\pm\sqrt{\frac{b^2}{4a}-c}$ (für negatives $a$ vertauschen sich der erste und dritte Fall). Diese Lösungen können durch Rücksubstitution vom $u$- in das $x$-Koordinatensystem transferiert werden. 
+
+Wir möchten nun eine ähnliche Herangehensweise für die quadratische Gleichung mit zwei Variablen verwenden:
+\[a\cdot x^2+b\cdot xy+c\cdot y^2+d\cdot x+e\cdot y+f=0\]
+
+Du kannst versuchen, die $x$- und $y$-Terme einzeln quadratisch zu ergänzen, aber der gemischte $xy$-Term macht dies zunichte. Es gibt jedoch noch eine weitere Stellschraube: Ein zweidimensionales Koordinatensystem lässt sich nicht nur verschieben, sondern auch drehen. Dazu bringen wir die Gleichung zunächst in Matrixform:
+\[\begin{pmatrix}x&y\end{pmatrix}\begin{pmatrix}a&\frac{b}{2}\\\frac{b}{2}&c\end{pmatrix}\begin{pmatrix}x\\ y\end{pmatrix}+\begin{pmatrix}d&e\end{pmatrix}\begin{pmatrix}x\\ y\end{pmatrix}+f=0\]
+
+Durch das Aufteilen des Terms $b\cdot xy$ in $\frac{b}{2}\cdot xy+\frac{b}{2}\cdot yx$ haben wir erreicht, dass die Matrix $\begin{pmatrix}a&\frac{b}{2}\\\frac{b}{2}&c\end{pmatrix}$ symmetrisch ist. 
+Symmetrische Matrizen lassen sich orthogonal diagonalisieren, das heißt es gibt eine orthogonale\footnote{Erinnerung: $S$ orthogonal bedeutet die Spalten bilden eine Orthonormalbasis aus Eigenvektoren. Es gilt $S^\top=S^{-1}$.} Matrix $S\in\mathbb{R}^{2\times 2}$ mit
+\[\begin{pmatrix}a&\frac{b}{2}\\\frac{b}{2}&c\end{pmatrix}=S^\top\begin{pmatrix}\alpha&0\\ 0&\beta\end{pmatrix}S.\]
+
+Substituieren wir nun $\begin{pmatrix}w\\ z\end{pmatrix}=S\begin{pmatrix}x\\ y\end{pmatrix}$, so erhalten wir die Gleichung
+\[\begin{pmatrix}w&z\end{pmatrix}\begin{pmatrix}\alpha&0\\ 0&\beta\end{pmatrix}\begin{pmatrix}w\\ z\end{pmatrix}+\left(S\begin{pmatrix}d\\ e\end{pmatrix}\right)^\top\begin{pmatrix}w\\ z\end{pmatrix}+f=0.\]
+Die Substitution entspricht einer Drehung (und ggfs. einer Spiegelung) der Ebene. Multiplizieren wir die Matrizen nun wieder aus, so erhalten wir
+\[\alpha\cdot w^2+\beta\cdot z^2+\gamma\cdot w+\delta\cdot z+f=0\]
+wobei sich $\gamma$ und $\delta$ beim Ausmultiplizieren von $S\begin{pmatrix}d\\ e\end{pmatrix}$ ergeben. Wir haben den gemischten Term erfolgreich eliminiert. 
+
+Bevor wir weiter rechnen, sollten wir einige Sonderfälle abhandeln. Hat die Matrix $\begin{pmatrix}\alpha&0\\ 0&\beta\end{pmatrix}$ und damit auch $\begin{pmatrix}a&\frac{b}{2}\\\frac{b}{2}&c\end{pmatrix}$ den Rang $0$, dann ist $a=b=c=0$ und die ursprüngliche Gleichung war überhaupt nicht quadratisch. Ist der Rang $1$, dann ist entweder $\alpha=0$ oder $\beta=0$. Betrachten wir beispielsweise den Fall $\beta=0$. Ist zusätzlich auch $\delta=0$, dann kommt $z$ überhaupt nicht vor und wir haben lediglich eine quadratische Gleichung in einer Variablen. Ist dagegen $\delta\neq 0$, dann können wir die Gleichung nach $z$ auflösen. Die Lösungsmenge ist eine Parabel, da $z$ eine quadratische Funktion in $w$ ist. 
+
+Jetzt, wo diese Sonderfälle aus den Weg geräumt sind, nehmen wir an, dass die Matrizen den Rang $2$ haben, also $\alpha\neq 0$, $\beta\neq 0$. 
+
+Da die Gleichung keinen gemischten Term $wz$ enthält, können wir $w$ und $z$ einzeln quadratisch ergänzen. Dazu nehmen wir die Substitutionen $u=w+\frac{\gamma}{2\alpha}$ und $v=z+\frac{\delta}{2\beta}$ vor, verschieben also das Koordinatensystem. Wir erhalten die Gleichung
+\[\alpha\cdot u^2+\beta\cdot v^2+\mu=0\]
+mit $\mu=f-\left(\frac{\gamma}{2\alpha}\right)^2-\left(\frac{\delta}{2\beta}\right)^2$. 
+
+Nun können wir die Lösung klassifizieren. Haben $\alpha$ und $\beta$ das selbe Vorzeichen, so handelt es sich um eine Ellipse (oder die leere Menge, falls $\gamma$ ebenfalls das gleiche Vorzeichen hat). 
+Besitzen $\alpha$ und $\beta$ unterschiedliche Vorzeichen, dann haben wir es mit einer Hyperbel zu tun. 
+
+Nachdem wir so viel Aufwand betrieben haben, um Kegelschnitte zu klassifizieren, hört sich die folgende Aussage ziemlich kontrovers an: "`Ellipsen, Parabeln und Hyperbeln sind das gleiche."' Damit ist nicht nur gemeint, dass sie alle Lösungen von quadratischen Gleichungen sind, sondern sie sind auch geometrisch gleich. Wir müssen nur die richtige Art von Geometrie verwenden. 
+
+Man kann das schon ein bisschen erahnen, wenn man sich den Übergang von einer Ellipse zu einer Parabel ansieht. Denk zurück an die Orbits aus dem vorigen Abschnitt: Wenn man das Raumschiff immer schneller macht, weitet sich die Ellipse immer mehr, bis sie irgendwann "`aufreißt"' und zur Parabel wird:
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}[shift={(0,0)},scale=0.2]
+	\path[draw=black,fill=blue!20!white] (0,0) coordinate(E) circle[radius=2];
+	\draw (0,0) circle (3);
+\end{scope}
+\begin{scope}[shift={(3,0)},scale=0.2]
+	\path[draw=black,fill=blue!20!white] (0,0) coordinate(E) circle[radius=2];
+	\draw (0,-2) ellipse (4.58258 and 5);
+\end{scope}
+\begin{scope}[shift={(6.5,0)},scale=0.2]
+	\path[draw=black,fill=blue!20!white] (0,0) coordinate(E) circle[radius=2];
+	\draw (0,-7) ellipse (7.14143 and 10);
+\end{scope}
+\begin{scope}[shift={(11,0)},scale=0.2]
+	\path[draw=black,fill=blue!20!white] (0,0) coordinate(E) circle[radius=2];
+	\draw (0,3) \foreach \x in {0,...,100} {-- (\x/10,3-\x*\x/100/6)};
+	\draw (0,3) \foreach \x in {0,...,-100} {-- (\x/10,3-\x*\x/100/6)};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+Man kann das auch so sehen, dass die Apoapsis (der erdfernste Punkt des Orbits) ins Unendliche geschoben wird. Wenn wir also eine Geometrie hätten, in der auch unendlich ferne Punkte am Horizont existieren, dann wäre die Parabel eine geschlossene Kurve, genau wie die Ellipse. 
+
+Mehr noch: Selbst die Hyperbel ist eine geschlossene Kurve, wenn diese Geometrie nach Pac-Man-Regeln arbeitet. Damit ist gemeint, dass der unendlich ferne Punkt in Richtung Osten gleich dem unendlich fernen Punkt in Richtung Westen ist und der unendlich ferne Punkt in Richtung Norden gleich dem unendlich fernen Punkt in Richtung Süden (und entsprechend für alle anderen Richtungen):
+\begin{center}
+\begin{tikzpicture}
+\draw[->] (-3,0) -- (3,0);
+\draw[->] (0,-3) -- (0,3);
+\draw[blue,domain=-3:-0.33333,smooth] plot (\x,1/\x);
+\draw[blue,domain=0.33333:3,smooth] plot (\x,1/\x);
+\draw[->,blue] (3,0.33333) -- ++(0.00001,0) node[anchor=west,text=blue,align=center,scale=0.5]{unendlich ferner Punkt\\ in Ost-West-Richtung};
+\draw[->,blue] (-3,-0.33333) -- ++(-0.00001,0) node[anchor=east,text=blue,align=center,scale=0.5]{unendlich ferner Punkt\\ in Ost-West-Richtung};
+\draw[->,blue] (0.33333,3) -- ++(0,0.00001) node[anchor=south,text=blue,align=center,scale=0.5]{unendlich ferner Punkt\\ in Nord-Süd-Richtung};
+\draw[->,blue] (-0.33333,-3) -- ++(0,-0.00001) node[anchor=north,text=blue,align=center,scale=0.5]{unendlich ferner Punkt\\ in Nord-Süd-Richtung};
+\end{tikzpicture}
+\end{center}
+
+Eine solche Geometrie gibt es tatsächlich, sie heißt "`Projektive Geometrie"'. Genau wie in der "`normalen"' Geometrie gibt es sie in ein-, zwei-, drei- und höherdimensionalen Varianten. Wir schauen uns die zweidimensionale Version an, die projektive Ebene. 
+
+Informell lässt sich die projektive Ebene so beschreiben: Sie besteht aus der normalen Ebene $\mathbb{R}^2$ und zusätzlich einem unendlich fernen Punkt in jeder Richtung, wobei die unendlich fernen Punkte von genau gegenüberliegenden Richtungen gleichgesetzt werden. Es ist aber schwierig, mit dieser Definition zu arbeiten. Deshalb wählt man eine andere Herangehensweise:
+
+\begin{def*}
+Die projektive Ebene $\mathbb{RP}^2$ ist die Menge aller Geraden in $\mathbb{R}^3$, die durch den Ursprung $(0,0,0)$ gehen. 
+\end{def*}
+
+Die Elemente von $\mathbb{RP}^2$, also die Punkte dieser Ebene, sind demnach Geraden der Form
+\[\left\{\alpha\cdot\begin{pmatrix}x\\ y\\ z\end{pmatrix}:\alpha\in\mathbb{R}\right\}\subseteq\mathbb{R}^3,\]
+wobei mindestens eine der Komponenenten $x$, $y$ und $z$ nicht Null ist. Als Abkürzung für diesen Punkt (diese Gerade) schreibt man $(x:y:z)$ und nennt dies die "`homogenen Koordinaten"' des Punktes (der Geraden). Es gilt $(x:y:z)=(\beta\cdot x:\beta\cdot y:\beta\cdot z)$ für jedes $\beta\neq 0$. 
+
+Aber was hat dies jetzt mit der informellen Definition zu tun und welche Punkte in $\mathbb{RP}^2$ sind die "`normalen"' und welche die unendlich fernen? Um dies zu beantworten, halten wir irgendeinen Punkt $P\in\mathbb{R}^3\setminus\{(0,0,0)\}$ fest, zum Beispiel $P=(0,0,1)$. Dies wird der Ursprung der projektiven Ebene. Dann zeichnen wir die Ebene $E$, die diesen Punkt enthält und senkrecht auf dem Vektor $\overrightarrow{OP}$ steht, in unseren Beispiel also die Ebene $z=1$:
+\begin{center}
+\begin{tikzpicture}[x={(-10:1cm)},y={(210:1cm)},z={(90:1cm)}]
+% Axes
+\draw[->] (-3.5,0,0) -- (3.5,0,0) node[anchor=north west]{$x$};
+\draw[->] (0,-3.5,0) -- (0,3.5,0) node[anchor=north east]{$y$};
+\draw[->] (0,0,-2) -- (0,0,3.5) node[anchor=south]{$z$};
+% E and P
+\path[canvas is xy plane at z=1,fill=blue,opacity=0.3] (-3,-3) rectangle (3,3);
+\path (0,0,1) node[point,fill=blue]{} node[anchor=south west,text=blue]{$P$};
+\path (3,-3,1) node[anchor=west,text=blue]{$E$};
+\end{tikzpicture}
+\end{center}
+
+$E$ repräsentiert nun die Menge der "`normalen"' Punkte und zwar entspricht jeder Punkt $Q\in E$ derjenigen Ursprungsgerade in $\mathbb{R}^3$, die $E$ genau in $Q$ schneidet. Zum Beispiel entspricht $(-2:4:2)\in\mathbb{RP}^2$ dem Punkt $(-1,2,1)\in E$:
+\begin{center}
+\begin{tikzpicture}[x={(-10:1cm)},y={(210:1cm)},z={(90:1cm)}]
+% Axes
+\draw[->] (-3.5,0,0) -- (3.5,0,0) node[anchor=north west]{$x$};
+\draw[->] (0,-3.5,0) -- (0,3.5,0) node[anchor=north east]{$y$};
+\draw[->] (0,0,-2) -- (0,0,3.5) node[anchor=south]{$z$};
+% E and P
+\path[canvas is xy plane at z=1,fill=blue,opacity=0.3] (-3,-3) rectangle (3,3);
+\path (0,0,1) node[point,fill=blue]{} node[anchor=south west,text=blue]{$P$};
+\path (3,-3,1) node[anchor=west,text=blue]{$E$};
+% Projective point example
+\draw[red] (1,-2,-1) -- (-2,4,2) node[anchor=south east,text=red]{$(-2:4:2)$};
+\path (0,0,0) node[point,fill=red]{}
+	(-1,2,1) node[point,fill=red]{} node[anchor=north east,text=red]{$(-1,2,1)$};
+\end{tikzpicture}
+\end{center}
+
+Es gibt aber auch Geraden, welche $E$ nicht schneiden, sondern parallel dazu liegen. Das sind genau die "`unendlich fernen"' Punkte. Beispielsweise ist $(1:0:0)\in\mathbb{RP}^2$ der unendlich ferne Punkt in $x$-Achsenrichtung. Das ergibt anschaulich Sinn: Die Folge von Punkten $(n,0,1)\in E$ entspricht der Folge von Geraden $(n:0:1)\in\mathbb{RP}^2$ und für $n\to\infty$ konvergiert diese Geradenfolge gegen $(1:0:0)$, also den unendlich fernen Punkt in $x$-Achsenrichtung:
+\begin{center}
+\begin{tikzpicture}[x={(-10:1cm)},y={(210:1cm)},z={(90:1cm)}]
+% Axes
+\draw[->] (-3.5,0,0) -- (3.5,0,0) node[anchor=north west]{$x$};
+\draw[->] (0,-3.5,0) -- (0,3.5,0) node[anchor=north east]{$y$};
+\draw[->] (0,0,-2) -- (0,0,3.5) node[anchor=south]{$z$};
+% E and P
+\path[canvas is xy plane at z=1,fill=blue,opacity=0.3] (-3,-3) rectangle (3,3);
+\path (0,0,1) node[point,fill=blue]{} node[anchor=south west,text=blue]{$P$};
+\path (-3,3,1) node[anchor=east,text=blue]{$E$};
+% Point sequence
+\foreach \i in {1,2,3} {%
+	\draw[red] (-\i,0,-1) -- (2*\i,0,2) node[anchor=south west,text=red]{$(\i:0:1)$};
+	\path (\i,0,1) node[point,fill=red]{};
+}
+\path (0,0,0) node[point,fill=red]{};
+\draw[red] (-4,0,0) -- (5,0,0) node[anchor=west,text=red]{$(1:0:0)$};
+\end{tikzpicture}
+\end{center}
+
+Damit wir uns ein wenig besser an die projektive Geometrie gewöhnen, schauen wir uns an, wie sich die Gerade $x+2y-1=0$ aus $\mathbb{R}^2$ in den Raum $\mathbb{RP}^2$ überträgt. Jeder einzelne Punkt $(x,y)$ auf dieser Geraden wird zu einem projektiven Punkt $(x:y:1)$, also einer Ursprungsgeraden in $\mathbb{R}^3$:
+\begin{center}
+\begin{tikzpicture}[x={(-10:1cm)},y={(210:1cm)},z={(90:1cm)}]
+% Axes
+\draw[->] (-3.5,0,0) -- (3.5,0,0) node[anchor=north west]{$x$};
+\draw[->] (0,-3.5,0) -- (0,3.5,0) node[anchor=north east]{$y$};
+\draw[->] (0,0,-2) -- (0,0,3.5) node[anchor=south]{$z$};
+% E and P
+\path[canvas is xy plane at z=1,fill=blue,opacity=0.3] (-3,-3) rectangle (3,3);
+\path (0,0,1) node[point,fill=blue]{} node[anchor=south west,text=blue]{$P$};
+\path (-3,3,1) node[anchor=east,text=blue]{$E$};
+% Line
+\draw[canvas is xy plane at z=1,green!50!black] (-3,2) -- (3,-1);
+\foreach \x in {-2,-1.5,...,2} {%
+	\draw[red] (-0.5*\x,-0.25+0.25*\x,-0.5) -- (2*\x,1-\x,2);
+	\path (\x,0.5-0.5*\x,1) node[point,fill=red]{};
+}
+\path (0,0,0) node[point,fill=red]{};
+\end{tikzpicture}
+\end{center}
+All diese Geraden im $\mathbb{R}^3$ ergeben zusammen die Ebene $x+2y-z=0$. Kein Wunder: Wenn ein Punkt im projektiven Raum einer Gerade in $\mathbb{R}^3$ entspricht, dann entspricht eine Gerade im projektiven Raum einer Ebene in $\mathbb{R}^3$. 
+
+In dieser Ebene liegt auch die Gerade $(2:-1:0)$. Dieser unendlich ferne Punkt gehört im projektiven Raum also auch zu der Geraden. 
+
+Es ist auffällig, dass die Gleichung der projektiven Gerade (Ebene) $x+2y-z=0$ sehr ähnlich aussieht wie die Gleichung $x+2y-1=0$ der Geraden im $\mathbb{R}^2$. Lediglich die $1$ hat sich in ein $z$ verwandelt. Das ist natürlich kein Zufall. Wenn immer eine Menge in $\mathbb{R}^2$ durch eine Polynomgleichung gegeben ist, dann bekommt man die Gleichung für die entsprechende Menge in $\mathbb{RP}^2$ durch "`Homogenisieren"' der Gleichung. Dies bedeutet, dass man jeden Summanden im Polynom mit so vielen $z$'s multipliziert, bis der Gesamtgrad aller Summanden gleich ist. Aus der Gleichung $x^2-2y-1=0$ in $\mathbb{R}^2$ (das ist eine Parabel) wird somit $x^2-2yz-z^2=0$ in $\mathbb{RP}^2$:
+\begin{center}
+\begin{tikzpicture}[x={(-10:1cm)},y={(210:1cm)},z={(90:1cm)}]
+% Axes
+\draw[->] (-3.5,0,0) -- (3.5,0,0) node[anchor=north west]{$x$};
+\draw[->] (0,-3.5,0) -- (0,3.5,0) node[anchor=north east]{$y$};
+\draw[->] (0,0,-2) -- (0,0,3.5) node[anchor=south]{$z$};
+% E and P
+\path[canvas is xy plane at z=1,fill=blue,opacity=0.3] (-3,-3) rectangle (3,3);
+\path (0,0,1) node[point,fill=blue]{} node[anchor=south west,text=blue]{$P$};
+\path (-3,3,1) node[anchor=east,text=blue]{$E$};
+% Parabola
+\foreach \x in {-2,-1.5,...,2} {%
+	\draw[red] (-0.5*\x,-0.25*\x*\x+0.25,-0.5) -- (2*\x,\x*\x-1,2);
+	\path (\x,0.5*\x*\x-0.5,1) node[point,fill=red]{};
+}
+\path (0,0,0) node[point,fill=red]{};
+\draw[canvas is xy plane at z=1,green!50!black,domain=-2.5:2.5] plot (\x,0.5*\x*\x-0.5);
+\end{tikzpicture}
+\end{center}
+
+Aus rechnerischer Sicht sorgt das Homogenisieren dafür, dass mit jeder Lösung $(x:y:z)$ auch $(\beta\cdot x:\beta\cdot y:\beta\cdot z)$ eine Lösung ist. Mit anderen Worten: Die Lösungsmenge einer homogenen Gleichung ist nicht nur irgendeine Menge von Punkten in $\mathbb{R}^3$, sondern eine Menge projektiver Punkte (Ursprungsgeraden in $\mathbb{R}^3$). 
+
+Homogenisieren wir die Gleichung des Einheitskreis $x^2+y^2-1=0$, so erhalten wir $x^2+y^2-z^2=0$:
+\begin{center}
+\begin{tikzpicture}[x={(-10:1cm)},y={(210:1cm)},z={(90:1cm)}]
+% Axes
+\draw[->] (-3.5,0,0) -- (3.5,0,0) node[anchor=north west]{$x$};
+\draw[->] (0,-3.5,0) -- (0,3.5,0) node[anchor=north east]{$y$};
+\draw[->] (0,0,-2) -- (0,0,3.5) node[anchor=south]{$z$};
+% E and P
+\path[canvas is xy plane at z=1,fill=blue,opacity=0.3] (-3,-3) rectangle (3,3);
+\path (0,0,1) node[point,fill=blue]{} node[anchor=south west,text=blue]{$P$};
+\path (-3,3,1) node[anchor=east,text=blue]{$E$};
+% Circle
+\foreach \a in {0,22.5,...,337.5} {%
+	\pgfmathsetmacro{\x}{cos(\a)}
+	\pgfmathsetmacro{\y}{sin(\a)}
+	\draw[red] (-0.5*\x,-0.5*\y,-0.5) -- (2*\x,2*\y,2);
+	\path (\x,\y,1) node[point,fill=red]{};
+}
+\path (0,0,0) node[point,fill=red]{};
+\draw[canvas is xy plane at z=1,green!50!black] circle(1);
+\end{tikzpicture}
+\end{center}
+
+Dies ist zweifellos ein Kreis in der projektiven Ebene. Oder etwa nicht? Das hängt vom Standpunkt ab. Denn die Wahl des Punktes $P=(0,0,1)$ als Ursprung der projektiven Ebene war völlig willkürlich. Wir hätten zum Beispiel auch $P=\left(\frac{1}{2},0,1\right)$ wählen können. Dann sähe die durch $x^2+y^2-z^2=0$ beschriebene Kurve so aus:
+\begin{center}
+\begin{tikzpicture}[x={(-10:1cm)},y={(210:1cm)},z={(90:1cm)}]
+% Axes
+\draw[->] (-3.5,0,0) -- (3.5,0,0) node[anchor=north west]{$x$};
+\draw[->] (0,-3.5,0) -- (0,3.5,0) node[anchor=north east]{$y$};
+\draw[->] (0,0,-2) -- (0,0,3.5) node[anchor=south]{$z$};
+% E and P
+\path[fill=blue,opacity=0.3] (-3,-3,2.5) -- (3,-3,-0.5) -- (3,3,-0.5) -- (-3,3,2.5) -- cycle;
+\path (0.5,0,1) node[point,fill=blue]{} node[anchor=south west,text=blue]{$P$};
+\path (-3,3,2.5) node[anchor=east,text=blue]{$E$};
+% Ellipse
+\foreach \a in {0,22.5,...,337.5} {%
+	\draw[red] ({-0.5*cos(\a)},{-0.5*sin(\a)},-0.5) -- ({3*cos(\a)},{3*sin(\a)},3);
+	\pgfmathsetmacro{\z}{5/(2*cos(\a)+4)}
+	\pgfmathsetmacro{\x}{\z*cos(\a)}
+	\pgfmathsetmacro{\y}{\z*sin(\a)}
+	\path (\x,\y,\z) node[point,fill=red]{};
+}
+\path (0,0,0) node[point,fill=red]{};
+\draw[green!50!black,domain=0:2*pi,samples=100] plot ({5*cos(deg(\x))/(2*cos(deg(\x))+4)},{5*sin(deg(\x))/(2*cos(deg(\x))+4)},{5/(2*cos(deg(\x))+4)});
+\end{tikzpicture}
+\end{center}
+
+Was, wenn wir $P=(1,0,1)$ wählen?
+\begin{center}
+\begin{tikzpicture}[x={(-10:1cm)},y={(210:1cm)},z={(90:1cm)}]
+% Axes
+\draw[->] (-3.5,0,0) -- (3.5,0,0) node[anchor=north west]{$x$};
+\draw[->] (0,-3.5,0) -- (0,3.5,0) node[anchor=north east]{$y$};
+\draw[->] (0,0,-2) -- (0,0,3.5) node[anchor=south]{$z$};
+% E
+\path[fill=blue,opacity=0.3] (-2,-3,4) -- (4,-3,-2) -- (4,3,-2) -- (-2,3,4) -- cycle;
+\path (4,-3,-2) node[anchor=west,text=blue]{$E$};
+% Parabola
+\foreach \a in {0,22.5,...,337.5} {%
+	\pgfmathsetmacro{\x}{cos(\a)}
+	\pgfmathsetmacro{\y}{sin(\a)}
+	\draw[red] (-0.5*\x,-0.5*\y,-0.5) -- (3.5*\x,3.5*\y,3.5);
+}
+\path (0,0,0) node[point,fill=red]{}
+	(-1.2398,-2.993,3.240) node[point,fill=red]{}
+	(0,-2,2) node[point,fill=red]{}
+	(0.554,-1.336,1.446) node[point,fill=red]{}
+	(0.82843,-0.82843,1.17157) node[point,fill=red]{}
+	(0.9604,-0.3979,1.0396) node[point,fill=red]{}
+	(1,0,1) node[point,fill=red]{}
+	(0.9604,0.3979,1.0396) node[point,fill=red]{}
+	(0.82843,0.82843,1.17157) node[point,fill=red]{}
+	(0.554,1.336,1.446) node[point,fill=red]{}
+	(0,2,2) node[point,fill=red]{}
+	(-1.2398,2.993,3.240) node[point,fill=red]{};
+\draw[green!50!black,domain=-3:3] plot (1-0.25*\x*\x,\x,0.25*\x*\x+1);
+% P
+\path (1,0,1) node[point,fill=blue]{} node[anchor=north west,text=blue]{$P$};
+\end{tikzpicture}
+\end{center}
+
+Oder $P=(1,0,0)$?
+\begin{center}
+\begin{tikzpicture}[x={(-10:1cm)},y={(210:1cm)},z={(90:1cm)}]
+% Axes
+\draw[->] (-3.5,0,0) -- (3.5,0,0) node[anchor=north west]{$x$};
+\draw[->] (0,-3.5,0) -- (0,3.5,0) node[anchor=north east]{$y$};
+\draw[->] (0,0,-2) -- (0,0,3.5) node[anchor=south]{$z$};
+% E and P
+\path[canvas is yz plane at x=1,fill=blue,opacity=0.3] (-3,-3) rectangle (3,3);
+\path (1,0,0) node[point,fill=blue]{} node[anchor=south west,text=blue]{$P$};
+\path (1,-3,0) node[anchor=west,text=blue]{$E$};
+% Ellipse
+\foreach \a in {0,22.5,...,337.5} {%
+	\pgfmathsetmacro{\x}{cos(\a)}
+	\pgfmathsetmacro{\y}{sin(\a)}
+	\draw[red] (-3.5*\x,-3.5*\y,-3.5) -- (3.5*\x,3.5*\y,3.5);
+}
+\path (0,0,0) node[point,fill=red]{}
+	(1,-0.73727,1.24241) node[point,fill=red]{}
+	(1,-1,1.41421) node[point,fill=red]{}
+	(1,-0.38268,1.07072) node[point,fill=red]{}
+	(1,0,1) node[point,fill=red]{}
+	(1,0.38268,1.07072) node[point,fill=red]{}
+	(1,1,1.41421) node[point,fill=red]{}
+	(1,0.73727,1.24241) node[point,fill=red]{}
+	(1,-0.73727,-1.24241) node[point,fill=red]{}
+	(1,-1,-1.41421) node[point,fill=red]{}
+	(1,-0.38268,-1.07072) node[point,fill=red]{}
+	(1,0,-1) node[point,fill=red]{}
+	(1,0.38268,-1.07072) node[point,fill=red]{}
+	(1,1,-1.41421) node[point,fill=red]{}
+	(1,0.73727,-1.24241) node[point,fill=red]{};
+\draw[canvas is yz plane at x=1,green!50!black,domain=-2.82843:2.82843] plot (\x,{sqrt(1+\x*\x)});
+\draw[canvas is yz plane at x=1,green!50!black,domain=-2.82843:2.82843] plot (\x,{-sqrt(1+\x*\x)});
+\end{tikzpicture}
+\end{center}
+
+Ellipse, Parabel, Hyperbel -- projektiv gesehen alles das gleiche!
 \end{document}

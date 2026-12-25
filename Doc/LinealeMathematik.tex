@@ -1517,7 +1517,7 @@ Mit der gleichen Vorgehensweise kann man zeigen:
 Ist $\mathbb{L}$ ein Teilkörper von $\mathbb{R}$, $a\in\mathbb{L}$ und $\sqrt{a}\not\in\mathbb{L}$, so hat $\mathbb{L}[\sqrt{a}]$ als $\mathbb{L}$-Vektorraum Basis $\{1,\sqrt{a}\}$ und Dimension $2$.
 \end{theorem*}
 
-Erinnern wir uns noch einmal an unser ursprünliches Ziel: die konstruierbaren Zahlen. Dort erlauben wir wiederholtes Wurzelziehen. Wir müssen uns deshalb "`Türme"' von Körpererweiterungen anschauen. Zum Beispiel ist die konstruierbare Zahl
+Erinnern wir uns noch einmal an unser ursprüngliches Ziel: die konstruierbaren Zahlen. Dort erlauben wir wiederholtes Wurzelziehen. Wir müssen uns deshalb "`Türme"' von Körpererweiterungen anschauen. Zum Beispiel ist die konstruierbare Zahl
 \[\frac{3}{8}\cdot\sqrt{\frac{7}{12}+\sqrt{5}}+\frac{1}{2}\cdot\sqrt{5}\]
 ein Element von $(\mathbb{Q}[\sqrt{5}])\left[\sqrt{\frac{7}{12}+\sqrt{5}}\right]$, welches eine Körpererweiterung von $\mathbb{Q}[\sqrt{5}]$ ist, welches wiederum eine Körpererweiterung von $\mathbb{Q}$ ist. Der folgende Satz sagt, dass sich die Dimensionen bei solchen Erweiterungstürmen multiplizieren:
 
@@ -1537,7 +1537,7 @@ Eine Zahl $r\in\mathbb{R}$ heißt \emph{algebraisch}, wenn sie Nullstelle eines 
 Sei $\mathbb{L}\supseteq\mathbb{Q}$ eine Körpererweiterung und die Dimension $d$ von $\mathbb{L}$ als $\mathbb{Q}$-Vektorraum sei endlich. Dann sind alle Elemente von $\mathbb{L}$ algebraisch.
 \end{theorem*}
 \begin{proof}[Beweis]
-Sei $\ell\in\mathbb{L}$ ein beliebiges Element. Dann sind die Elemente $\ell^0,\ell^1,\ldots,\ell^d$ (aufgefasst als Vektoren) linear abhängig, da es mehr als die Dimension sind. Es gibt also eine nicht-triviale Linearkombination $\alpha_0\cdot\ell^0+\alpha_1\cdot\ell^1+\ldots+\alpha_d\cdot\ell^d=0$ mit $\alpha_0,\ldots,\alpha_d\in\mathbb{Q}$. Somit ist $\alpha_0\cdot x^0+\alpha_1\cdot x^1+\ldots+\alpha_d\cdot x^d$ ein Polynom mit rationalen Koeffizienten, welches $a$ als Nullstelle hat. 
+Sei $\ell\in\mathbb{L}$ ein beliebiges Element. Dann sind die Elemente $\ell^0,\ell^1,\ldots,\ell^d$ (aufgefasst als Vektoren) linear abhängig, da es $d+1$ viele Vektoren in einem Vektorraum der Dimension $d$ sind. Es gibt also eine nicht-triviale Linearkombination $\alpha_0\cdot\ell^0+\alpha_1\cdot\ell^1+\ldots+\alpha_d\cdot\ell^d=0$ mit $\alpha_0,\ldots,\alpha_d\in\mathbb{Q}$. Somit ist $\alpha_0\cdot x^0+\alpha_1\cdot x^1+\ldots+\alpha_d\cdot x^d$ ein Polynom mit rationalen Koeffizienten, welches $a$ als Nullstelle hat. 
 \end{proof}
 
 \begin{theorem*}
@@ -1547,7 +1547,7 @@ Alle konstruierbaren Zahlen sind algebraisch.
 Jede konstruierbare Zahl ist in einer Körpererweiterung $\mathbb{L}$ von $\mathbb{Q}$ enthalten, die sich aus einem Turm von Erweiterungen mit jeweils Dimension $2$ ergibt. Daher ist die Dimension von $\mathbb{L}$ als $\mathbb{Q}$-Vektorraum $2^n$ (wobei $n$ die Höhe des Turms ist), also endlich. 
 \end{proof}
 
-Übrigens sind nicht alle algebraischen Zahlen konstruierbar. Zum Beispiel ist die Zahl $\sqrt[3]{2}$ algebraisch (Nullstelle des Polynoms $x^3-2$), aber nicht konstruierbar. Um dies zu zeigen, beweist man, dass die Dimension jeder $\mathbb{Q}$-Erweiterung, welche $\sqrt[3]{2}$ enthält, durch $3$ teilbar ist (also keine Zweierpotenz). 
+Übrigens sind nicht alle algebraischen Zahlen konstruierbar. Zum Beispiel ist die Zahl $\sqrt[3]{2}$ algebraisch (Nullstelle des Polynoms $x^3-2$), aber nicht konstruierbar. Um dies zu zeigen, beweist man, dass die Dimension jeder $\mathbb{Q}$-Erweiterung, welche $\sqrt[3]{2}$ enthält, durch $3$ teilbar ist (also nicht $2^n$). 
 
 Das letzte noch fehlende Puzzleteil kommt aus der Analysis:
 \begin{theorem*}
@@ -1566,7 +1566,7 @@ Eine Folge davon ist, dass es nicht möglich ist, mit Zirkel und Lineal aus eine
 \subsection*{Level 1}
 Computer arbeiten mit nur zwei Werten: 0 und 1. Liegt an einer Leitung Spannung an, dann repräsentiert das eine 1. Liegt keine Spannung an, dann stellt dies eine 0 dar. 
 
-Um mit Nullen und Einsen zu rechnen, verwendet man Gatter. Das sind kleine elektronische Schaltungen, die ganz primitive Operationen durchführen. Ein Gatter hat einen oder mehrere Eingänge und typischerweise einen Ausgang. 
+Um mit Nullen und Einsen zu rechnen, verwendet man Gatter. Das sind kleine elektronische Schaltungen, die primitive Operationen durchführen. Ein Gatter hat einen oder mehrere Eingänge und typischerweise einen Ausgang. 
 
 Das einfachste Gatter ist das NICHT-Gatter, üblicherweise englisch als NOT-Gatter bezeichnet. Das NOT-Gatter hat einen Eingang. Bekommt es dort eine 0 eingegeben, so gibt es am Ausgang eine 1 aus. Bekommt es dagegen eine 1, dann spuckt es 0 aus. 
 \begin{center}
@@ -1823,7 +1823,7 @@ Alle Gatterschaltungen, die wir bisher gebaut haben, nennt man "`rechnende"' ode
 
 Dem gegenüber stehen "`speichernde"' oder "`sequenzielle"' Schaltungen. Bei diesen hängt die Ausgabe nicht nur von den momentanen Eingabewerten ab, sondern auch davon, welche Werte zuvor angelegt waren. Dies erreicht man, indem man die Ausgabe als "`Feedback"' wieder in die Schaltung zurückführt. 
 
-Die einfachste sequenzielle Schaltung ist das sogenannte \ctikztextnot{R}-\ctikztextnot{S}-Speicherglied:
+Die wichtigste sequenzielle Schaltung ist das sogenannte \ctikztextnot{R}-\ctikztextnot{S}-Speicherglied:
 \begin{center}
 \begin{tikzpicture}
 \draw (0,1.5) node[ieeestd nand port](NAND1){}
@@ -1837,7 +1837,7 @@ Die einfachste sequenzielle Schaltung ist das sogenannte \ctikztextnot{R}-\ctikz
 \end{tikzpicture}
 \end{center}
 
-Hier ist der Bauplan. Wir starten mit den beiden Eingängen \ctikztextnot{S} und \ctikztextnot{R} auf 1 (Büroklammern aufgesteckt). Falls Q leuchtet, ziehe die Büroklammer von \ctikztextnot{R}=3B kurz ab und stecke sie wieder auf. Die Schaltung sollte jetzt so aussehen:
+Hier ist der Bauplan. Wir starten mit den beiden Eingängen \ctikztextnot{S} und \ctikztextnot{R} auf 1 (Büroklammern aufgesteckt). Falls Q leuchtet, ziehst du die Büroklammer von \ctikztextnot{R}=3B kurz ab und stecke sie wieder auf. Die Schaltung sollte jetzt so aussehen:
 \begin{center}
 \begin{tikzpicture}
 \Ruler{0,0}{0}[green][white][green][green]
@@ -1984,7 +1984,7 @@ Wie baut man eine solche Schaltung? Wir lassen uns von der schriftlichen Additio
 \end{center}
 Beim Rechnen müssen wir darauf achten, im Binärsystem zu bleiben. In der rechten Spalte ergibt $1+1=2$, aber $2$ als Binärzahl geschrieben ist $(10)_2$, daher Summe $0$, Übertrag $1$. Dann geht es weiter mit $0+1=1$, also Summe $1$, Übertrag $0$ und so weiter. 
 
-Die Summe und den Übertrag in jeder Spalte wollen wir mit einem Gatter berechnen. Die Funktionstabellen sehen so aus:
+Die Summe und den Übertrag in jeder Spalte wollen wir mit Gattern berechnen. Die Funktionstabellen sehen so aus:
 \begin{center}
 \begin{tabular}{cc|c}
 A&B&Summe S\cr\hline
@@ -2229,7 +2229,7 @@ Bei der Parabel kann man dagegen den Winkel der Ebene nicht ändern, ohne sofort
 
 Zusammengefasst ergibt das Schneiden eines Kegels also entweder eine Ellipse (ein Kreis ist nur ein Spezialfall einer Ellipse) oder eine Parabel oder eine Hyperbel. 
 
-Es gibt noch sogenannte "`ausgeartete"' Kegelschnitte. Die entstehen dann, wenn die Ebene genau durch die Kegelspitze, also den Ursprung geht. Dann entsteht entweder ein einzelner Punkt oder eine Gerade oder zwei sich schneidende Geraden. Diese Kegelschnitte ignoriert man meist, schließlich treffen nur die wenigsten Ebenen genau diese Kegelspitze. 
+Es gibt noch sogenannte "`ausgeartete"' Kegelschnitte. Die treten dann auf, wenn die Ebene genau durch die Kegelspitze, also den Ursprung geht. Dann entsteht entweder ein einzelner Punkt oder eine Gerade oder zwei sich schneidende Geraden. Diese Kegelschnitte ignoriert man meist, schließlich treffen nur die wenigsten Ebenen genau diese Kegelspitze. 
 
 \subsection*{Level 2}
 Ein $\qty{1000}{\kg}$ schweres Raumschiff befindet sich \qty{100}{\km} über der Erdoberfläche. Die Gravitation des Planeten zieht das Schiff herunter, sie übt die Kraft

@@ -480,7 +480,7 @@ Es gibt auch nicht-periodische Kristalle, man nennt diese "`Quasikristalle"'. Da
 \begin{center}
 \resizebox{0.8\textwidth}{!}{\includegraphics{Images/quasicrystal.png}}
 
-\tiny Quelle: Bindi, L., Yao, N., Lin, C. et al. \href{https://doi.org/10.1038/srep09111}{Natural quasicrystal with decagonal symmetry}. Sci Rep 5, 9111 (2015). License:~\href{http://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. 
+\tiny Quelle: Bindi, L., Yao, N., Lin, C. et al. \href{https://doi.org/10.1038/srep09111}{Natural quasicrystal with decagonal symmetry}. Sci Rep 5, 9111 (2015). Lizenz:~\href{http://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. 
 \end{center}
 
 Auch das Innere von Kristallen und Quasikristallen kann man mit Kachelungen darstellen, wenn man dreidimensionale Formen als "`Kacheln"' verwendet. 
@@ -656,7 +656,7 @@ Aus der Eindeutigkeit der Zusammenfassung folgt die Aperiodizität: Angenommen, 
 \end{center}
 Dieses Spiel lässt sich wiederholen: Wir fassen immer weiter zusammen, bis irgendwann die Kacheln größer werden als die Länge der Verschiebung. Spätestens dann kann die Verschiebung keine Symmetrie der zusammengefassten Kachelung mehr sein. Aus diesem Widerspruch folgt, dass die ursprüngliche Annahme, dass eine Verschiebungssymmetrie existiert, falsch sein muss. 
 
-Aus der Zusammenfassungsoperation folgen noch mehr interessante Eigenschaften. Stell dir vor, wir hätten die ganze Ebene mit Penrose-Kacheln gekachelt. Wir setzen einen Freiwilligen irgendwo auf der Kachelung ab und geben ihm ein Smartphone mit einer Karten-App, welche die gesamte (unendlich große) Weltkarte der Kachelung gespeichert hat. Kann er herausfinden wo er sich befindet?
+Aus der Zusammenfassungsoperation folgen noch mehr interessante Eigenschaften. Stell dir vor, wir hätten die ganze Ebene mit Penrose-Kacheln gekachelt. Wir setzen einen Freiwilligen irgendwo auf der Kachelung ab und geben ihm ein Smartphone mit einer Karten-App, welche die gesamte (unendlich große) Weltkarte der Kachelung gespeichert hat, aber kein GPS. Kann er herausfinden wo er sich befindet?
 \begin{center}
 \begin{tikzpicture}
 % Draw "map"
@@ -762,9 +762,9 @@ Zunächst legen wir ein Gitter aus Punkten über die Ebene $\mathbb{R}^2$ und nu
 \path[text=blue] (1,-2) node{\tiny$\cdots$};
 \end{tikzpicture}
 \end{center}
-Als Abstand der Gitterpunkte wählen wir den kleinsten Inkreisdurchmesser aller Kacheln aus $\mathcal{S}$. So ist sichergestellt, dass jede Kachel, die wir in die Ebene legen, mindestens einen dieser Gitterpunkte enthält. (Hier verwenden wir, dass die Kacheln nicht unendlich dünn sein können.)
+Als Abstand der Gitterpunkte wählen wir den kleinsten Inkreisdurchmesser aller Kacheln aus $\mathcal{S}$. So ist sichergestellt, dass jede Kachel, die wir in die Ebene legen, mindestens einen dieser Gitterpunkte enthält. (Hier verwenden wir $\vert\mathcal{S}\vert<\infty$ und die Tatsache dass Kacheln nicht unendlich dünn sein können.)
 
-Nun wählen wir für jedes $n\in\mathbb{N}$ einen Kreis um den Ursprung, welcher die Punkte $p_1,\ldots,p_n$ enthält sowie eine Überkachelung $\mathcal{K}_n$ dieses Kreises. Betrachte die Kachelfolge $\mathcal{K}_1,\mathcal{K}_2,\mathcal{K}_3,\ldots$ aus Sicht eines Punktes $p_n$: Spätestens ab dem $n$-ten Folgenglied ist $p_n$ stets in einer Kachel enthalten. Wir bezeichnen die Kachel aus $\mathcal{K}_i$, welche $p_n$ enthält, mit $k^i_n$. Für $i<n$ ist $k^i _n$ undefiniert, da die Kachelung $\mathcal{K}_i$ den Punkt $p_n$ möglicherweise noch nicht erreicht. 
+Nun wählen wir für jedes $n\in\mathbb{N}$ einen Kreis um den Ursprung, welcher die Punkte $p_1,\ldots,p_n$ enthält sowie eine Überkachelung $\mathcal{K}_n$ dieses Kreises. Betrachte die Kachelfolge $\mathcal{K}_1,\mathcal{K}_2,\mathcal{K}_3,\ldots$ aus Sicht eines Punktes $p_n$: Spätestens ab dem $n$-ten Folgenglied ist $p_n$ stets in einer Kachel enthalten. Wir bezeichnen die Kachel aus $\mathcal{K}_i$, welche $p_n$ enthält, mit $k^i_n$. Für $i<n$ ist $k^i_n$ undefiniert, da die Kachelung $\mathcal{K}_i$ den Punkt $p_n$ möglicherweise noch nicht erreicht. 
 
 Beispiel:
 \begin{center}
@@ -832,14 +832,14 @@ Beispiel:
 \end{scope}
 \end{tikzpicture}
 \end{center}
-In den Abbildungen siehst du die Kachelungen $\mathcal{K}_9$ und $\mathcal{K}_{10}$ in rot eingezeichnet. Der grüne Drache ist $k^9_9$ (und auch $k^9_8$). Da $\mathcal{K}_9$ den Punkt $p_{10}$ noch nicht enthält, ist $k^9_{10}$ undefiniert. Der gelbe Drachen ist $k^{10}_9$ und der blaue Pfeil ist $k^{10}_{10}$. 
+In den Abbildungen siehst du die Kachelungen $\mathcal{K}_9$ und $\mathcal{K}_{10}$ in rot eingezeichnet. Der grüne Drache ist $k^9_9$ (und auch $k^9_8$). Da $\mathcal{K}_9$ den Punkt $p_{10}$ noch nicht enthält, ist $k^9_{10}$ undefiniert. Der gelbe Drachen ist $k^{10}_9$ (und auch $k^{10}_2$) und der blaue Pfeil ist $k^{10}_{10}$. 
 
-Mit anderen Worten: Wenn wir nacheinander die Kachelungen $\mathcal{K}_1,\mathcal{K}_2,\mathcal{K}_3,\ldots$ auflegen, "`sieht"' der Punkt $p_n$ die Kacheln $k^n_n,k^{n+1}_n,k^{n+2}_n,\ldots$. Wir nennen dies die Kachelfolge des Punktes $p_n$. 
+Mit anderen Worten: Wenn wir nacheinander die Kachelungen $\mathcal{K}_1,\mathcal{K}_2,\mathcal{K}_3,\ldots$ auflegen, "`sieht"' der Punkt $p_n$ die Kacheln $k^n_n,k^{n+1}_n,k^{n+2}_n,\ldots$. Wir nennen dies "`die Kachelfolge des Punktes $p_n$"'. 
 
-Als nächstes müssen wir die Kacheln $k^i_n$ in einer Kachelfolge genauer beschreiben. Dazu gehören folgende Daten:
+Als nächstes müssen wir die Kachel $k^i_n$ in einer Kachelfolge genauer beschreiben. Dazu gehören folgende Daten:
 \begin{itemize}
 \item Der Kacheltyp, also von welchem Element aus $\mathcal{S}$ diese Kachel eine Kopie ist. Dazu nummerieren wir die Elemente von $\mathcal{S}$ mit $1,\ldots,\vert\mathcal{S}\vert$. 
-\item Die Position der Kachel relativ zum Punkt $p_n$. Dazu muss in jedem Kacheltyp ein Aufhängepunkt festgelegt werden. Die Position bezüglich $p_n$ ist dann ein Zahlenpaar aus $[-U,U]\times[-U,U]$, wobei $U$ der maximale Umkreisdurchmesser aller Kacheln ist. (Hier wird verwendet, dass Kacheln nicht unendlich groß sein können.)
+\item Die Position der Kachel relativ zum Punkt $p_n$. Dazu muss in jedem Kacheltyp ein Aufhängepunkt festgelegt werden. Die Position bezüglich $p_n$ ist dann ein Zahlenpaar aus $[-U,U]\times[-U,U]$, wobei $U$ der maximale Umkreisdurchmesser aller Kacheln ist. (Hier wird verwendet, dass $\vert\mathcal{S}\vert<\infty$ und dass Kacheln nicht unendlich groß sein können.)
 \item Der Winkel, um den die Kachel gedreht ist. Dies ist eine Zahl aus dem Intervall $[0,2\pi]$. 
 \end{itemize}
 
